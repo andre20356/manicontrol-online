@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Sparkles, UserCheck, Calendar, DollarSign, Receipt, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, Sparkles, UserCheck, Calendar, DollarSign, Receipt, LogOut, Crown } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -23,6 +23,7 @@ const menuItems = [
   { title: "Profissionais", url: "/professionals", icon: UserCheck },
   { title: "Financeiro", url: "/finances", icon: DollarSign },
   { title: "Despesas", url: "/expenses", icon: Receipt },
+  { title: "Planos", url: "/planos", icon: Crown },
 ];
 
 export function AppSidebar() {

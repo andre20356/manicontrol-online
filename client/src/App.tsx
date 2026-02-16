@@ -19,6 +19,7 @@ import Appointments from "@/pages/appointments";
 import Finances from "@/pages/finances";
 import Expenses from "@/pages/expenses";
 import PublicBooking from "@/pages/booking";
+import Planos from "@/pages/planos";
 
 function AuthenticatedRouter() {
   return (
@@ -30,6 +31,7 @@ function AuthenticatedRouter() {
       <Route path="/appointments" component={Appointments} />
       <Route path="/finances" component={Finances} />
       <Route path="/expenses" component={Expenses} />
+      <Route path="/planos" component={Planos} />
       <Route component={NotFound} />
     </Switch>
   );

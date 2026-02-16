@@ -23,6 +23,7 @@ client/src/
   pages/
     landing.tsx        - Public landing page
     booking.tsx        - Public booking page (4-step wizard, no auth required)
+    planos.tsx         - Subscription plans & pricing page (Stripe checkout)
     dashboard.tsx      - Dashboard with stats & charts
     clients.tsx        - Client management (CRUD) + detail view with stats
     services.tsx       - Service management (CRUD)
@@ -37,11 +38,16 @@ client/src/
     auth-utils.ts      - Auth utility functions
 
 server/
-  index.ts             - Express server setup
-  routes.ts            - All API routes (protected by auth)
+  index.ts             - Express server setup (includes Stripe init & webhook)
+  routes.ts            - All API routes (protected by auth) + Stripe routes
   storage.ts           - Database storage layer (IStorage interface)
   db.ts                - Database connection
+  stripeClient.ts      - Stripe client & StripeSync singleton
+  webhookHandlers.ts   - Stripe webhook processing
   replit_integrations/auth/ - Replit Auth integration
+
+scripts/
+  seed-stripe-products.ts - Seeds 3 subscription plans in Stripe
 
 shared/
   schema.ts            - Drizzle schema & types (clients, services, professionals, appointments, payments, expenses)
@@ -60,6 +66,14 @@ All routes require authentication (isAuthenticated middleware):
 - GET /api/dashboard
 - GET /api/reports
 - GET /api/professional-stats
+
+Stripe routes:
+- GET /api/stripe/publishable-key (public)
+- GET /api/stripe/products (public)
+- GET /api/stripe/subscription (authenticated)
+- POST /api/stripe/checkout (authenticated)
+- POST /api/stripe/portal (authenticated)
+- POST /api/stripe/webhook (Stripe webhook, raw body)
 
 Public routes (no auth):
 - GET /api/public/booking/:userId/services
