@@ -44,6 +44,7 @@ export interface IStorage {
   getPublicProfessionals(userId: string): Promise<Array<{ id: number; name: string }>>;
   getBookedSlots(userId: string, date: string): Promise<Array<{ time: string; professionalId: number }>>;
   findClientByCpf(userId: string, cpf: string): Promise<Client | undefined>;
+  getClientPendingPayments(userId: string, clientId: number): Promise<Array<{ id: number; date: string; serviceName: string }>>;
   findOrCreateClient(userId: string, name: string, phone: string): Promise<Client>;
   createPublicClient(userId: string, data: { name: string; cpf: string; phone?: string; email?: string; birthday?: string }): Promise<Client>;
   createPublicAppointment(data: InsertAppointment): Promise<Appointment>;
@@ -339,6 +340,33 @@ export class DatabaseStorage implements IStorage {
     const [c] = await db.select().from(clients)
       .where(and(eq(clients.userId, userId), eq(clients.cpf, cpf)));
     return c;
+  }
+
+  async getClientPendingPayments(userId: string, clientId: number) {
+    const completedAppointments = await db.select({
+      id: appointments.id,
+      date: appointments.date,
+      serviceId: appointments.serviceId,
+    })
+      .from(appointments)
+      .where(and(
+        eq(appointments.userId, userId),
+        eq(appointments.clientId, clientId),
+        eq(appointments.status, "completed"),
+      ));
+
+    const unpaid: Array<{ id: number; date: string; serviceName: string }> = [];
+    for (const apt of completedAppointments) {
+      const [payment] = await db.select({ id: payments.id })
+        .from(payments)
+        .where(eq(payments.appointmentId, apt.id));
+      if (!payment) {
+        const [svc] = await db.select({ name: services.name })
+          .from(services).where(eq(services.id, apt.serviceId));
+        unpaid.push({ id: apt.id, date: apt.date, serviceName: svc?.name || "Servico" });
+      }
+    }
+    return unpaid;
   }
 
   async createPublicClient(userId: string, data: { name: string; cpf: string; phone?: string; email?: string; birthday?: string }) {

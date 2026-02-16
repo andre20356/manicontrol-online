@@ -278,7 +278,11 @@ export async function registerRoutes(
       if (cleanCpf.length !== 11) return res.status(400).json({ message: "CPF invalido" });
       const client = await storage.findClientByCpf(req.params.userId, cleanCpf);
       if (client) {
-        res.json({ found: true, client: { id: client.id, name: client.name } });
+        const pending = await storage.getClientPendingPayments(req.params.userId, client.id);
+        if (pending.length > 0) {
+          return res.json({ found: true, blocked: true, client: { id: client.id, name: client.name }, pendingCount: pending.length });
+        }
+        res.json({ found: true, blocked: false, client: { id: client.id, name: client.name } });
       } else {
         res.json({ found: false });
       }

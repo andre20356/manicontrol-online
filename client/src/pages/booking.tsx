@@ -72,6 +72,8 @@ export default function PublicBooking() {
   const [cpf, setCpf] = useState("");
   const [lookingUp, setLookingUp] = useState(false);
   const [client, setClient] = useState<ClientInfo | null>(null);
+  const [blocked, setBlocked] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
 
   const [regName, setRegName] = useState("");
   const [regPhone, setRegPhone] = useState("");
@@ -134,7 +136,12 @@ export default function PublicBooking() {
       const data = await res.json();
       if (data.found) {
         setClient(data.client);
-        setPhase("services");
+        if (data.blocked) {
+          setBlocked(true);
+          setPendingCount(data.pendingCount);
+        } else {
+          setPhase("services");
+        }
       } else {
         setPhase("register");
       }
@@ -208,6 +215,8 @@ export default function PublicBooking() {
 
   const resetAll = () => {
     setSuccess(false);
+    setBlocked(false);
+    setPendingCount(0);
     setPhase("cpf");
     setCpf("");
     setClient(null);
@@ -230,6 +239,30 @@ export default function PublicBooking() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white dark:from-gray-950 dark:to-gray-900 flex items-center justify-center">
         <div className="animate-pulse text-muted-foreground">Carregando...</div>
+      </div>
+    );
+  }
+
+  if (blocked) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white dark:from-gray-950 dark:to-gray-900 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full p-8 text-center space-y-4">
+          <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto">
+            <Clock className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+          </div>
+          <h2 className="text-2xl font-serif font-bold" data-testid="text-booking-blocked">Agendamento Bloqueado</h2>
+          <p className="text-sm text-muted-foreground">
+            Ola, <strong>{client?.name}</strong>. Voce possui{" "}
+            <strong>{pendingCount} {pendingCount === 1 ? "atendimento" : "atendimentos"}</strong>{" "}
+            com pagamento pendente.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Para realizar um novo agendamento, entre em contato com o salao para regularizar seus pagamentos.
+          </p>
+          <Button variant="outline" onClick={resetAll} className="w-full" data-testid="button-back-from-blocked">
+            Voltar
+          </Button>
+        </Card>
       </div>
     );
   }
