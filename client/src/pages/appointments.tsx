@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Calendar, Clock, User, Sparkles, ChevronLeft, ChevronRight, Check, X, CheckCircle2 } from "lucide-react";
+import { Plus, Calendar, Clock, User, Sparkles, ChevronLeft, ChevronRight, Check, X, CheckCircle2, MessageCircle, Send } from "lucide-react";
 import { format, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, parseISO, isSameDay, addWeeks, subWeeks, addMonths, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { Client, Service, Professional, Appointment } from "@shared/schema";
@@ -128,9 +128,41 @@ function AppointmentForm({ onSuccess, initial }: { onSuccess: () => void; initia
 
 interface AppointmentWithNames extends Appointment {
   clientName?: string;
+  clientPhone?: string;
   serviceName?: string;
   professionalName?: string;
   servicePrice?: string;
+}
+
+function formatDateBR(dateStr: string) {
+  try {
+    return format(parseISO(dateStr), "dd/MM/yyyy", { locale: ptBR });
+  } catch {
+    return dateStr;
+  }
+}
+
+function buildWhatsAppUrl(phone: string, clientName: string, serviceName: string, date: string, time: string) {
+  const cleanPhone = phone.replace(/\D/g, "");
+  const phoneWithCountry = cleanPhone.startsWith("55") ? cleanPhone : `55${cleanPhone}`;
+  const msg = `Ola ${clientName}! 😊\n\nSeu agendamento no *ManiControl* esta confirmado:\n\n📋 *Servico:* ${serviceName}\n📅 *Data:* ${formatDateBR(date)}\n⏰ *Horario:* ${time}\n\nPor favor, confirme sua presenca respondendo *SIM* ou *NAO*.\n\nObrigada! 💅`;
+  return `https://wa.me/${phoneWithCountry}?text=${encodeURIComponent(msg)}`;
+}
+
+function WhatsAppButton({ apt }: { apt: AppointmentWithNames }) {
+  if (!apt.clientPhone) return null;
+  const url = buildWhatsAppUrl(apt.clientPhone, apt.clientName || "", apt.serviceName || "", apt.date, apt.time);
+  return (
+    <Button
+      size="icon"
+      variant="ghost"
+      className="text-green-600 dark:text-green-400"
+      onClick={(e) => { e.stopPropagation(); window.open(url, "_blank"); }}
+      data-testid={`button-whatsapp-${apt.id}`}
+    >
+      <MessageCircle className="w-4 h-4" />
+    </Button>
+  );
 }
 
 function StatusAction({ apt, status, icon: Icon, label }: { apt: AppointmentWithNames; status: string; icon: any; label: string }) {
@@ -174,6 +206,7 @@ function AppointmentCard({ apt, onEdit }: { apt: AppointmentWithNames; onEdit: (
           )}
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
+          <WhatsAppButton apt={apt} />
           {apt.status === "pending" && (
             <StatusAction apt={apt} status="confirmed" icon={Check} label="Confirmado" />
           )}
@@ -303,6 +336,7 @@ export default function Appointments() {
   const enriched = useMemo(() => appointments?.map((a) => ({
     ...a,
     clientName: clients?.find((c) => c.id === a.clientId)?.name || "Cliente",
+    clientPhone: clients?.find((c) => c.id === a.clientId)?.phone || undefined,
     serviceName: services?.find((s) => s.id === a.serviceId)?.name || "Servico",
     professionalName: professionals?.find((p) => p.id === a.professionalId)?.name || "Profissional",
     servicePrice: services?.find((s) => s.id === a.serviceId)?.price || "0",
@@ -343,7 +377,28 @@ export default function Appointments() {
         </TabsList>
 
         <TabsContent value="day" className="space-y-4">
-          <Input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} className="max-w-xs" data-testid="input-date-filter" />
+          <div className="flex flex-wrap items-center gap-3">
+            <Input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} className="max-w-xs" data-testid="input-date-filter" />
+            {todayAppointments.filter(a => a.clientPhone && (a.status === "pending" || a.status === "confirmed")).length > 0 && (
+              <Button
+                variant="outline"
+                className="text-green-600 dark:text-green-400 border-green-300 dark:border-green-700"
+                onClick={() => {
+                  const pending = todayAppointments.filter(a => a.clientPhone && (a.status === "pending" || a.status === "confirmed"));
+                  pending.forEach((apt, i) => {
+                    setTimeout(() => {
+                      const url = buildWhatsAppUrl(apt.clientPhone!, apt.clientName || "", apt.serviceName || "", apt.date, apt.time);
+                      window.open(url, "_blank");
+                    }, i * 1500);
+                  });
+                }}
+                data-testid="button-send-all-reminders"
+              >
+                <Send className="w-4 h-4 mr-2" />
+                Enviar lembretes ({todayAppointments.filter(a => a.clientPhone && (a.status === "pending" || a.status === "confirmed")).length})
+              </Button>
+            )}
+          </div>
           {isLoading ? (
             <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-md" />)}</div>
           ) : todayAppointments.length === 0 ? (
