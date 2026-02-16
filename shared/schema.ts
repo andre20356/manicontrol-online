@@ -10,6 +10,7 @@ export const clients = pgTable("clients", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   userId: varchar("user_id").notNull().references(() => users.id),
   name: text("name").notNull(),
+  cpf: text("cpf"),
   phone: text("phone"),
   email: text("email"),
   birthday: date("birthday"),

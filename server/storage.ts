@@ -43,7 +43,9 @@ export interface IStorage {
   getPublicServices(userId: string): Promise<Service[]>;
   getPublicProfessionals(userId: string): Promise<Array<{ id: number; name: string }>>;
   getBookedSlots(userId: string, date: string): Promise<Array<{ time: string; professionalId: number }>>;
+  findClientByCpf(userId: string, cpf: string): Promise<Client | undefined>;
   findOrCreateClient(userId: string, name: string, phone: string): Promise<Client>;
+  createPublicClient(userId: string, data: { name: string; cpf: string; phone?: string; email?: string; birthday?: string }): Promise<Client>;
   createPublicAppointment(data: InsertAppointment): Promise<Appointment>;
 }
 
@@ -331,6 +333,24 @@ export class DatabaseStorage implements IStorage {
         sql`${appointments.status} NOT IN ('cancelled')`
       ));
     return booked;
+  }
+
+  async findClientByCpf(userId: string, cpf: string) {
+    const [c] = await db.select().from(clients)
+      .where(and(eq(clients.userId, userId), eq(clients.cpf, cpf)));
+    return c;
+  }
+
+  async createPublicClient(userId: string, data: { name: string; cpf: string; phone?: string; email?: string; birthday?: string }) {
+    const [c] = await db.insert(clients).values({
+      userId,
+      name: data.name,
+      cpf: data.cpf,
+      phone: data.phone || null,
+      email: data.email || null,
+      birthday: data.birthday || null,
+    }).returning();
+    return c;
   }
 
   async findOrCreateClient(userId: string, name: string, phone: string) {

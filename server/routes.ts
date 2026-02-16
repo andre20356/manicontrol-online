@@ -270,18 +270,58 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/public/booking/:userId/lookup", async (req, res) => {
+    try {
+      const { cpf } = req.body;
+      if (!cpf) return res.status(400).json({ message: "CPF obrigatorio" });
+      const cleanCpf = String(cpf).replace(/\D/g, "");
+      if (cleanCpf.length !== 11) return res.status(400).json({ message: "CPF invalido" });
+      const client = await storage.findClientByCpf(req.params.userId, cleanCpf);
+      if (client) {
+        res.json({ found: true, client: { id: client.id, name: client.name, phone: client.phone, email: client.email } });
+      } else {
+        res.json({ found: false });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Erro ao buscar cliente" });
+    }
+  });
+
+  app.post("/api/public/booking/:userId/register", async (req, res) => {
+    try {
+      const { name, cpf, phone, email, birthday } = req.body;
+      if (!name || !cpf) return res.status(400).json({ message: "Nome e CPF obrigatorios" });
+      const cleanCpf = String(cpf).replace(/\D/g, "");
+      if (cleanCpf.length !== 11) return res.status(400).json({ message: "CPF invalido" });
+      const cleanName = String(name).trim().slice(0, 100);
+      if (!cleanName) return res.status(400).json({ message: "Nome invalido" });
+      const userId = req.params.userId;
+      const existing = await storage.findClientByCpf(userId, cleanCpf);
+      if (existing) return res.status(409).json({ message: "Cliente ja cadastrado com este CPF" });
+      const client = await storage.createPublicClient(userId, {
+        name: cleanName,
+        cpf: cleanCpf,
+        phone: phone ? String(phone).replace(/\D/g, "").slice(0, 15) : undefined,
+        email: email ? String(email).trim().slice(0, 200) : undefined,
+        birthday: birthday || undefined,
+      });
+      res.status(201).json({ client: { id: client.id, name: client.name, phone: client.phone, email: client.email } });
+    } catch (error) {
+      console.error("Public register error:", error);
+      res.status(500).json({ message: "Erro ao cadastrar cliente" });
+    }
+  });
+
   app.post("/api/public/booking/:userId", async (req, res) => {
     try {
-      const { clientName, clientPhone, serviceId, professionalId, date, time } = req.body;
-      if (!clientName || !clientPhone || !serviceId || !professionalId || !date || !time) {
+      const { clientId, serviceId, professionalId, date, time } = req.body;
+      if (!clientId || !serviceId || !professionalId || !date || !time) {
         return res.status(400).json({ message: "Todos os campos sao obrigatorios" });
       }
       const userId = req.params.userId;
       const svcId = Number(serviceId);
       const profId = Number(professionalId);
-      const name = String(clientName).trim().slice(0, 100);
-      const phone = String(clientPhone).replace(/\D/g, "").slice(0, 15);
-      if (!name || !phone) return res.status(400).json({ message: "Nome e telefone invalidos" });
+      const cId = Number(clientId);
 
       const userServices = await storage.getPublicServices(userId);
       if (!userServices.find(s => s.id === svcId)) {
@@ -298,10 +338,9 @@ export async function registerRoutes(
         return res.status(409).json({ message: "Horario ja ocupado. Escolha outro horario." });
       }
 
-      const client = await storage.findOrCreateClient(userId, name, phone);
       const appointment = await storage.createPublicAppointment({
         userId,
-        clientId: client.id,
+        clientId: cId,
         serviceId: svcId,
         professionalId: profId,
         date,
