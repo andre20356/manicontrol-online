@@ -5,8 +5,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, Clock, Calendar, User, Phone, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
-import { format, addDays, isBefore, startOfDay } from "date-fns";
+import { Sparkles, Clock, Calendar, User, Phone, CheckCircle2, ChevronLeft, Search, UserPlus, Mail } from "lucide-react";
+import { format, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 interface PublicService {
@@ -27,12 +27,34 @@ interface BookedSlot {
   professionalId: number;
 }
 
+interface ClientInfo {
+  id: number;
+  name: string;
+}
+
 const ALL_SLOTS = [
   "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
   "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",
   "14:00", "14:30", "15:00", "15:30", "16:00", "16:30",
   "17:00", "17:30", "18:00", "18:30", "19:00", "19:30",
 ];
+
+function formatCpf(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+  if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+}
+
+function formatPhone(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+type BookingPhase = "cpf" | "register" | "services" | "professionals" | "datetime" | "confirm";
 
 export default function PublicBooking() {
   const [, params] = useRoute("/book/:userId");
@@ -46,13 +68,21 @@ export default function PublicBooking() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
-  const [step, setStep] = useState(1);
+  const [phase, setPhase] = useState<BookingPhase>("cpf");
+  const [cpf, setCpf] = useState("");
+  const [lookingUp, setLookingUp] = useState(false);
+  const [client, setClient] = useState<ClientInfo | null>(null);
+
+  const [regName, setRegName] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regBirthday, setRegBirthday] = useState("");
+  const [registering, setRegistering] = useState(false);
+
   const [selectedService, setSelectedService] = useState<PublicService | null>(null);
   const [selectedProfessional, setSelectedProfessional] = useState<PublicProfessional | null>(null);
   const [selectedDate, setSelectedDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [selectedTime, setSelectedTime] = useState("");
-  const [clientName, setClientName] = useState("");
-  const [clientPhone, setClientPhone] = useState("");
 
   useEffect(() => {
     if (!userId) return;
@@ -87,11 +117,69 @@ export default function PublicBooking() {
     return true;
   });
 
-  const handleSubmit = async () => {
-    if (!clientName.trim() || !clientPhone.trim()) {
-      setError("Preencha seu nome e telefone");
+  const handleCpfLookup = async () => {
+    const cleanCpf = cpf.replace(/\D/g, "");
+    if (cleanCpf.length !== 11) {
+      setError("CPF deve ter 11 digitos");
       return;
     }
+    setLookingUp(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/public/booking/${userId}/lookup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cpf: cleanCpf }),
+      });
+      const data = await res.json();
+      if (data.found) {
+        setClient(data.client);
+        setPhase("services");
+      } else {
+        setPhase("register");
+      }
+    } catch {
+      setError("Erro ao buscar CPF. Tente novamente.");
+    } finally {
+      setLookingUp(false);
+    }
+  };
+
+  const handleRegister = async () => {
+    if (!regName.trim()) {
+      setError("Preencha seu nome");
+      return;
+    }
+    setRegistering(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/public/booking/${userId}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: regName.trim(),
+          cpf: cpf.replace(/\D/g, ""),
+          phone: regPhone.replace(/\D/g, "") || undefined,
+          email: regEmail.trim() || undefined,
+          birthday: regBirthday || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "Erro ao cadastrar");
+      }
+      const data = await res.json();
+      setClient(data.client);
+      setPhase("services");
+    } catch (err: any) {
+      setError(err.message || "Erro ao cadastrar. Tente novamente.");
+    } finally {
+      setRegistering(false);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!client) return;
     setSubmitting(true);
     setError("");
     try {
@@ -99,24 +187,44 @@ export default function PublicBooking() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          clientName: clientName.trim(),
-          clientPhone: clientPhone.trim(),
+          clientId: client.id,
           serviceId: selectedService!.id,
           professionalId: selectedProfessional!.id,
           date: selectedDate,
           time: selectedTime,
         }),
       });
-      if (!res.ok) throw new Error("Falha ao agendar");
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "Falha ao agendar");
+      }
       setSuccess(true);
-    } catch {
-      setError("Erro ao criar agendamento. Tente novamente.");
+    } catch (err: any) {
+      setError(err.message || "Erro ao criar agendamento. Tente novamente.");
     } finally {
       setSubmitting(false);
     }
   };
 
+  const resetAll = () => {
+    setSuccess(false);
+    setPhase("cpf");
+    setCpf("");
+    setClient(null);
+    setRegName("");
+    setRegPhone("");
+    setRegEmail("");
+    setRegBirthday("");
+    setSelectedService(null);
+    setSelectedProfessional(null);
+    setSelectedTime("");
+    setError("");
+  };
+
   const nextDays = Array.from({ length: 14 }, (_, i) => addDays(new Date(), i));
+
+  const stepNumber = phase === "cpf" ? 1 : phase === "register" ? 1 : phase === "services" ? 2 : phase === "professionals" ? 3 : phase === "datetime" ? 4 : 5;
+  const totalSteps = 5;
 
   if (loading) {
     return (
@@ -135,13 +243,14 @@ export default function PublicBooking() {
           </div>
           <h2 className="text-2xl font-serif font-bold" data-testid="text-booking-success">Agendamento Confirmado!</h2>
           <div className="space-y-2 text-sm text-muted-foreground">
+            <p><strong>Cliente:</strong> {client?.name}</p>
             <p><strong>Servico:</strong> {selectedService?.name}</p>
             <p><strong>Profissional:</strong> {selectedProfessional?.name}</p>
             <p><strong>Data:</strong> {format(new Date(selectedDate + "T12:00:00"), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
             <p><strong>Horario:</strong> {selectedTime}</p>
           </div>
           <p className="text-sm text-muted-foreground">Voce recebera uma confirmacao em breve.</p>
-          <Button onClick={() => { setSuccess(false); setStep(1); setSelectedService(null); setSelectedProfessional(null); setSelectedTime(""); setClientName(""); setClientPhone(""); }} className="w-full" data-testid="button-new-booking">
+          <Button onClick={resetAll} className="w-full" data-testid="button-new-booking">
             Fazer outro agendamento
           </Button>
         </Card>
@@ -157,23 +266,137 @@ export default function PublicBooking() {
             <Sparkles className="w-6 h-6 text-primary" />
             <h1 className="text-2xl font-serif font-bold" data-testid="text-booking-title">Agende seu Horario</h1>
           </div>
-          <p className="text-sm text-muted-foreground">Escolha o servico, profissional e horario</p>
+          <p className="text-sm text-muted-foreground">Identifique-se, escolha o servico e agende</p>
         </div>
 
         <div className="flex items-center justify-center gap-2" data-testid="booking-steps">
-          {[1, 2, 3, 4].map(s => (
+          {Array.from({ length: totalSteps }, (_, i) => i + 1).map(s => (
             <div key={s} className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step >= s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${stepNumber >= s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                 {s}
               </div>
-              {s < 4 && <div className={`w-8 h-0.5 ${step > s ? "bg-primary" : "bg-muted"}`} />}
+              {s < totalSteps && <div className={`w-6 h-0.5 ${stepNumber > s ? "bg-primary" : "bg-muted"}`} />}
             </div>
           ))}
         </div>
 
-        {step === 1 && (
+        {phase === "cpf" && (
+          <div className="space-y-4" data-testid="step-cpf">
+            <h2 className="text-lg font-semibold text-center">Digite seu CPF</h2>
+            <p className="text-sm text-muted-foreground text-center">
+              Se voce ja for cadastrada, seus dados serao carregados automaticamente. Caso contrario, faca seu cadastro rapidinho.
+            </p>
+            <div>
+              <Label>CPF *</Label>
+              <Input
+                value={cpf}
+                onChange={e => { setCpf(formatCpf(e.target.value)); setError(""); }}
+                placeholder="000.000.000-00"
+                maxLength={14}
+                data-testid="input-cpf"
+              />
+            </div>
+            {error && <p className="text-sm text-destructive" data-testid="text-cpf-error">{error}</p>}
+            <Button
+              className="w-full"
+              onClick={handleCpfLookup}
+              disabled={lookingUp || cpf.replace(/\D/g, "").length !== 11}
+              data-testid="button-lookup-cpf"
+            >
+              {lookingUp ? (
+                "Buscando..."
+              ) : (
+                <span className="flex items-center gap-2"><Search className="w-4 h-4" /> Continuar</span>
+              )}
+            </Button>
+          </div>
+        )}
+
+        {phase === "register" && (
+          <div className="space-y-4" data-testid="step-register">
+            <div className="flex items-center gap-2">
+              <Button size="icon" variant="ghost" onClick={() => { setPhase("cpf"); setError(""); }} data-testid="button-back-cpf">
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <h2 className="text-lg font-semibold">Cadastro de Cliente</h2>
+            </div>
+            <Card className="p-3 bg-muted/50">
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <UserPlus className="w-4 h-4" />
+                CPF nao encontrado. Preencha seus dados para se cadastrar.
+              </p>
+            </Card>
+            <div className="space-y-3">
+              <div>
+                <Label>CPF</Label>
+                <Input value={cpf} disabled data-testid="input-reg-cpf" />
+              </div>
+              <div>
+                <Label>Nome completo *</Label>
+                <Input
+                  value={regName}
+                  onChange={e => setRegName(e.target.value)}
+                  placeholder="Digite seu nome completo"
+                  data-testid="input-reg-name"
+                />
+              </div>
+              <div>
+                <Label>Telefone (WhatsApp)</Label>
+                <Input
+                  value={regPhone}
+                  onChange={e => setRegPhone(formatPhone(e.target.value))}
+                  placeholder="(11) 99999-9999"
+                  data-testid="input-reg-phone"
+                />
+              </div>
+              <div>
+                <Label>E-mail</Label>
+                <Input
+                  value={regEmail}
+                  onChange={e => setRegEmail(e.target.value)}
+                  placeholder="seu@email.com"
+                  type="email"
+                  data-testid="input-reg-email"
+                />
+              </div>
+              <div>
+                <Label>Data de nascimento</Label>
+                <Input
+                  value={regBirthday}
+                  onChange={e => setRegBirthday(e.target.value)}
+                  type="date"
+                  data-testid="input-reg-birthday"
+                />
+              </div>
+            </div>
+            {error && <p className="text-sm text-destructive" data-testid="text-reg-error">{error}</p>}
+            <Button
+              className="w-full"
+              onClick={handleRegister}
+              disabled={registering || !regName.trim()}
+              data-testid="button-register"
+            >
+              {registering ? "Cadastrando..." : (
+                <span className="flex items-center gap-2"><UserPlus className="w-4 h-4" /> Cadastrar e Continuar</span>
+              )}
+            </Button>
+          </div>
+        )}
+
+        {phase === "services" && (
           <div className="space-y-3" data-testid="step-services">
-            <h2 className="text-lg font-semibold">Escolha o servico</h2>
+            <div className="flex items-center gap-2">
+              <Button size="icon" variant="ghost" onClick={() => { setPhase("cpf"); setCpf(""); setClient(null); setError(""); }} data-testid="button-back-step0">
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <h2 className="text-lg font-semibold">Escolha o servico</h2>
+            </div>
+            <Card className="p-3 bg-muted/50">
+              <p className="text-sm flex items-center gap-2">
+                <User className="w-4 h-4 text-primary" />
+                <span className="text-muted-foreground">Ola, <strong className="text-foreground">{client?.name}</strong></span>
+              </p>
+            </Card>
             {services.length === 0 ? (
               <Card className="p-6 text-center text-muted-foreground">Nenhum servico disponivel</Card>
             ) : (
@@ -182,7 +405,7 @@ export default function PublicBooking() {
                   <Card
                     key={service.id}
                     className={`p-4 cursor-pointer hover-elevate ${selectedService?.id === service.id ? "ring-2 ring-primary" : ""}`}
-                    onClick={() => { setSelectedService(service); setStep(2); }}
+                    onClick={() => { setSelectedService(service); setPhase("professionals"); }}
                     data-testid={`card-service-${service.id}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -202,10 +425,10 @@ export default function PublicBooking() {
           </div>
         )}
 
-        {step === 2 && (
+        {phase === "professionals" && (
           <div className="space-y-3" data-testid="step-professionals">
             <div className="flex items-center gap-2">
-              <Button size="icon" variant="ghost" onClick={() => setStep(1)} data-testid="button-back-step1">
+              <Button size="icon" variant="ghost" onClick={() => setPhase("services")} data-testid="button-back-step1">
                 <ChevronLeft className="w-4 h-4" />
               </Button>
               <h2 className="text-lg font-semibold">Escolha o profissional</h2>
@@ -221,7 +444,7 @@ export default function PublicBooking() {
                   <Card
                     key={prof.id}
                     className={`p-4 cursor-pointer hover-elevate ${selectedProfessional?.id === prof.id ? "ring-2 ring-primary" : ""}`}
-                    onClick={() => { setSelectedProfessional(prof); setStep(3); }}
+                    onClick={() => { setSelectedProfessional(prof); setPhase("datetime"); }}
                     data-testid={`card-prof-${prof.id}`}
                   >
                     <div className="flex items-center gap-3">
@@ -237,10 +460,10 @@ export default function PublicBooking() {
           </div>
         )}
 
-        {step === 3 && (
+        {phase === "datetime" && (
           <div className="space-y-3" data-testid="step-datetime">
             <div className="flex items-center gap-2">
-              <Button size="icon" variant="ghost" onClick={() => setStep(2)} data-testid="button-back-step2">
+              <Button size="icon" variant="ghost" onClick={() => setPhase("professionals")} data-testid="button-back-step2">
                 <ChevronLeft className="w-4 h-4" />
               </Button>
               <h2 className="text-lg font-semibold">Escolha a data e horario</h2>
@@ -295,52 +518,32 @@ export default function PublicBooking() {
             </div>
 
             {selectedTime && (
-              <Button className="w-full" onClick={() => setStep(4)} data-testid="button-continue-step4">
+              <Button className="w-full" onClick={() => setPhase("confirm")} data-testid="button-continue-step4">
                 Continuar
               </Button>
             )}
           </div>
         )}
 
-        {step === 4 && (
+        {phase === "confirm" && (
           <div className="space-y-4" data-testid="step-confirm">
             <div className="flex items-center gap-2">
-              <Button size="icon" variant="ghost" onClick={() => setStep(3)} data-testid="button-back-step3">
+              <Button size="icon" variant="ghost" onClick={() => setPhase("datetime")} data-testid="button-back-step3">
                 <ChevronLeft className="w-4 h-4" />
               </Button>
-              <h2 className="text-lg font-semibold">Seus dados e confirmacao</h2>
+              <h2 className="text-lg font-semibold">Confirmacao</h2>
             </div>
 
             <Card className="p-4 space-y-2 bg-muted/50">
               <p className="text-sm font-medium">Resumo do agendamento:</p>
               <div className="text-sm space-y-1 text-muted-foreground">
+                <p className="flex items-center gap-2"><User className="w-3.5 h-3.5" /> {client?.name}</p>
                 <p className="flex items-center gap-2"><Sparkles className="w-3.5 h-3.5" /> {selectedService?.name} - R$ {Number(selectedService?.price).toFixed(2)}</p>
                 <p className="flex items-center gap-2"><User className="w-3.5 h-3.5" /> {selectedProfessional?.name}</p>
                 <p className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5" /> {format(new Date(selectedDate + "T12:00:00"), "dd 'de' MMMM", { locale: ptBR })}</p>
                 <p className="flex items-center gap-2"><Clock className="w-3.5 h-3.5" /> {selectedTime}</p>
               </div>
             </Card>
-
-            <div className="space-y-3">
-              <div>
-                <Label>Seu nome *</Label>
-                <Input
-                  value={clientName}
-                  onChange={e => setClientName(e.target.value)}
-                  placeholder="Digite seu nome completo"
-                  data-testid="input-booking-name"
-                />
-              </div>
-              <div>
-                <Label>Seu telefone (WhatsApp) *</Label>
-                <Input
-                  value={clientPhone}
-                  onChange={e => setClientPhone(e.target.value)}
-                  placeholder="(11) 99999-9999"
-                  data-testid="input-booking-phone"
-                />
-              </div>
-            </div>
 
             {error && <p className="text-sm text-destructive" data-testid="text-booking-error">{error}</p>}
 

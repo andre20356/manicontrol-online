@@ -41,6 +41,7 @@ function ClientForm({ onSuccess, initial }: { onSuccess: () => void; initial?: C
   const { toast } = useToast();
   const [form, setForm] = useState({
     name: initial?.name || "",
+    cpf: initial?.cpf || "",
     phone: initial?.phone || "",
     email: initial?.email || "",
     birthday: initial?.birthday || "",
@@ -71,6 +72,10 @@ function ClientForm({ onSuccess, initial }: { onSuccess: () => void; initial?: C
       <div>
         <Label>Nome *</Label>
         <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required data-testid="input-client-name" />
+      </div>
+      <div>
+        <Label>CPF</Label>
+        <Input value={form.cpf} onChange={(e) => setForm({ ...form, cpf: e.target.value })} placeholder="000.000.000-00" data-testid="input-client-cpf" />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
@@ -133,6 +138,7 @@ function ClientDetail({ client, onBack }: { client: Client; onBack: () => void }
         <div className="flex-1 min-w-0">
           <h2 className="text-2xl font-serif font-bold" data-testid="text-client-detail-name">{client.name}</h2>
           <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-muted-foreground">
+            {client.cpf && <span className="flex items-center gap-1" data-testid="text-client-cpf">CPF: {client.cpf}</span>}
             {client.phone && (
               <a href={`https://wa.me/55${client.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-green-600 dark:text-green-400" data-testid="link-client-whatsapp">
                 <Phone className="w-3.5 h-3.5" /> {client.phone}

@@ -278,7 +278,7 @@ export async function registerRoutes(
       if (cleanCpf.length !== 11) return res.status(400).json({ message: "CPF invalido" });
       const client = await storage.findClientByCpf(req.params.userId, cleanCpf);
       if (client) {
-        res.json({ found: true, client: { id: client.id, name: client.name, phone: client.phone, email: client.email } });
+        res.json({ found: true, client: { id: client.id, name: client.name } });
       } else {
         res.json({ found: false });
       }
@@ -305,7 +305,7 @@ export async function registerRoutes(
         email: email ? String(email).trim().slice(0, 200) : undefined,
         birthday: birthday || undefined,
       });
-      res.status(201).json({ client: { id: client.id, name: client.name, phone: client.phone, email: client.email } });
+      res.status(201).json({ client: { id: client.id, name: client.name } });
     } catch (error) {
       console.error("Public register error:", error);
       res.status(500).json({ message: "Erro ao cadastrar cliente" });
@@ -322,6 +322,11 @@ export async function registerRoutes(
       const svcId = Number(serviceId);
       const profId = Number(professionalId);
       const cId = Number(clientId);
+
+      const clientRecord = await storage.getClient(cId, userId);
+      if (!clientRecord) {
+        return res.status(400).json({ message: "Cliente invalido" });
+      }
 
       const userServices = await storage.getPublicServices(userId);
       if (!userServices.find(s => s.id === svcId)) {
