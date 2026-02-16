@@ -241,5 +241,80 @@ export async function registerRoutes(
     res.status(204).end();
   });
 
+  app.get("/api/public/booking/:userId/services", async (req, res) => {
+    try {
+      const data = await storage.getPublicServices(req.params.userId);
+      res.json(data.map(s => ({ id: s.id, name: s.name, category: s.category, duration: s.duration, price: s.price })));
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load services" });
+    }
+  });
+
+  app.get("/api/public/booking/:userId/professionals", async (req, res) => {
+    try {
+      const data = await storage.getPublicProfessionals(req.params.userId);
+      res.json(data);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load professionals" });
+    }
+  });
+
+  app.get("/api/public/booking/:userId/slots", async (req, res) => {
+    try {
+      const date = req.query.date as string;
+      if (!date) return res.status(400).json({ message: "Date is required" });
+      const booked = await storage.getBookedSlots(req.params.userId, date);
+      res.json(booked);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to load slots" });
+    }
+  });
+
+  app.post("/api/public/booking/:userId", async (req, res) => {
+    try {
+      const { clientName, clientPhone, serviceId, professionalId, date, time } = req.body;
+      if (!clientName || !clientPhone || !serviceId || !professionalId || !date || !time) {
+        return res.status(400).json({ message: "Todos os campos sao obrigatorios" });
+      }
+      const userId = req.params.userId;
+      const svcId = Number(serviceId);
+      const profId = Number(professionalId);
+      const name = String(clientName).trim().slice(0, 100);
+      const phone = String(clientPhone).replace(/\D/g, "").slice(0, 15);
+      if (!name || !phone) return res.status(400).json({ message: "Nome e telefone invalidos" });
+
+      const userServices = await storage.getPublicServices(userId);
+      if (!userServices.find(s => s.id === svcId)) {
+        return res.status(400).json({ message: "Servico invalido" });
+      }
+      const userProfs = await storage.getPublicProfessionals(userId);
+      if (!userProfs.find(p => p.id === profId)) {
+        return res.status(400).json({ message: "Profissional invalido" });
+      }
+
+      const bookedSlots = await storage.getBookedSlots(userId, date);
+      const isSlotTaken = bookedSlots.some(b => b.time === time && b.professionalId === profId);
+      if (isSlotTaken) {
+        return res.status(409).json({ message: "Horario ja ocupado. Escolha outro horario." });
+      }
+
+      const client = await storage.findOrCreateClient(userId, name, phone);
+      const appointment = await storage.createPublicAppointment({
+        userId,
+        clientId: client.id,
+        serviceId: svcId,
+        professionalId: profId,
+        date,
+        time,
+        status: "pending",
+        notes: "Agendado online",
+      });
+      res.status(201).json({ success: true, appointment });
+    } catch (error) {
+      console.error("Public booking error:", error);
+      res.status(500).json({ message: "Erro ao criar agendamento" });
+    }
+  });
+
   return httpServer;
 }

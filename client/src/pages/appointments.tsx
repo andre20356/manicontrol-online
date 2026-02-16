@@ -12,7 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Calendar, Clock, User, Sparkles, ChevronLeft, ChevronRight, Check, X, CheckCircle2, MessageCircle, Send } from "lucide-react";
+import { Plus, Calendar, Clock, User, Sparkles, ChevronLeft, ChevronRight, Check, X, CheckCircle2, MessageCircle, Send, Share2, Copy } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { format, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, parseISO, isSameDay, addWeeks, subWeeks, addMonths, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { Client, Service, Professional, Appointment } from "@shared/schema";
@@ -324,9 +325,27 @@ function MonthView({ appointments, onEdit }: { appointments: AppointmentWithName
 }
 
 export default function Appointments() {
+  const { toast } = useToast();
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Appointment | undefined>();
   const [dateFilter, setDateFilter] = useState(format(new Date(), "yyyy-MM-dd"));
+
+  const bookingLink = user ? `${window.location.origin}/book/${user.id}` : "";
+
+  const copyBookingLink = () => {
+    navigator.clipboard.writeText(bookingLink).then(() => {
+      toast({ title: "Link copiado!", description: "Compartilhe com suas clientes" });
+    });
+  };
+
+  const shareBookingLink = () => {
+    if (navigator.share) {
+      navigator.share({ title: "Agende seu horario", text: "Faca seu agendamento online:", url: bookingLink });
+    } else {
+      copyBookingLink();
+    }
+  };
 
   const { data: appointments, isLoading } = useQuery<AppointmentWithNames[]>({ queryKey: ["/api/appointments"] });
   const { data: clients } = useQuery<Client[]>({ queryKey: ["/api/clients"] });
@@ -356,17 +375,25 @@ export default function Appointments() {
           <h1 className="text-2xl font-serif font-bold tracking-tight" data-testid="text-appointments-title">Agendamentos</h1>
           <p className="text-sm text-muted-foreground">{appointments?.length || 0} total</p>
         </div>
-        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setEditing(undefined); }}>
-          <DialogTrigger asChild>
-            <Button data-testid="button-add-apt"><Plus className="w-4 h-4 mr-2" /> Novo agendamento</Button>
-          </DialogTrigger>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" onClick={shareBookingLink} data-testid="button-share-booking">
+            <Share2 className="w-4 h-4 mr-2" /> Compartilhar link
+          </Button>
+          <Button variant="ghost" size="icon" onClick={copyBookingLink} data-testid="button-copy-booking">
+            <Copy className="w-4 h-4" />
+          </Button>
+          <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setEditing(undefined); }}>
+            <DialogTrigger asChild>
+              <Button data-testid="button-add-apt"><Plus className="w-4 h-4 mr-2" /> Novo agendamento</Button>
+            </DialogTrigger>
           <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editing ? "Editar agendamento" : "Novo agendamento"}</DialogTitle>
             </DialogHeader>
             <AppointmentForm initial={editing} onSuccess={() => setOpen(false)} />
           </DialogContent>
-        </Dialog>
+          </Dialog>
+        </div>
       </div>
 
       <Tabs defaultValue="day">

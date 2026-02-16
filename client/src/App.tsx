@@ -18,6 +18,7 @@ import Professionals from "@/pages/professionals";
 import Appointments from "@/pages/appointments";
 import Finances from "@/pages/finances";
 import Expenses from "@/pages/expenses";
+import PublicBooking from "@/pages/booking";
 
 function AuthenticatedRouter() {
   return (
@@ -85,7 +86,10 @@ function App() {
       <ThemeProvider>
         <TooltipProvider>
           <Toaster />
-          <AppContent />
+          <Switch>
+            <Route path="/book/:userId" component={PublicBooking} />
+            <Route><AppContent /></Route>
+          </Switch>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

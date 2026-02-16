@@ -39,6 +39,12 @@ export interface IStorage {
   getDashboardData(userId: string): Promise<any>;
   getReportsData(userId: string): Promise<any>;
   getProfessionalStats(userId: string): Promise<any>;
+
+  getPublicServices(userId: string): Promise<Service[]>;
+  getPublicProfessionals(userId: string): Promise<Array<{ id: number; name: string }>>;
+  getBookedSlots(userId: string, date: string): Promise<Array<{ time: string; professionalId: number }>>;
+  findOrCreateClient(userId: string, name: string, phone: string): Promise<Client>;
+  createPublicAppointment(data: InsertAppointment): Promise<Appointment>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -304,6 +310,42 @@ export class DatabaseStorage implements IStorage {
       weeklyRevenue,
       topProfessionals,
     };
+  }
+
+  async getPublicServices(userId: string) {
+    return db.select().from(services).where(eq(services.userId, userId)).orderBy(services.name);
+  }
+
+  async getPublicProfessionals(userId: string) {
+    const profs = await db.select({ id: professionals.id, name: professionals.name })
+      .from(professionals).where(eq(professionals.userId, userId)).orderBy(professionals.name);
+    return profs;
+  }
+
+  async getBookedSlots(userId: string, date: string) {
+    const booked = await db.select({ time: appointments.time, professionalId: appointments.professionalId })
+      .from(appointments)
+      .where(and(
+        eq(appointments.userId, userId),
+        eq(appointments.date, date),
+        sql`${appointments.status} NOT IN ('cancelled')`
+      ));
+    return booked;
+  }
+
+  async findOrCreateClient(userId: string, name: string, phone: string) {
+    if (phone) {
+      const [existing] = await db.select().from(clients)
+        .where(and(eq(clients.userId, userId), eq(clients.phone, phone)));
+      if (existing) return existing;
+    }
+    const [newClient] = await db.insert(clients).values({ userId, name, phone: phone || null }).returning();
+    return newClient;
+  }
+
+  async createPublicAppointment(data: InsertAppointment) {
+    const [a] = await db.insert(appointments).values(data).returning();
+    return a;
   }
 }
 

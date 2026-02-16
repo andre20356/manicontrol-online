@@ -22,12 +22,13 @@ client/src/
     ui/                - shadcn/ui base components
   pages/
     landing.tsx        - Public landing page
+    booking.tsx        - Public booking page (4-step wizard, no auth required)
     dashboard.tsx      - Dashboard with stats & charts
-    clients.tsx        - Client management (CRUD)
+    clients.tsx        - Client management (CRUD) + detail view with stats
     services.tsx       - Service management (CRUD)
-    professionals.tsx  - Professional management (CRUD)
-    appointments.tsx   - Appointment scheduling (CRUD)
-    finances.tsx       - Payment tracking
+    professionals.tsx  - Professional management (CRUD) + earnings report
+    appointments.tsx   - Appointment scheduling (CRUD) + calendar views + WhatsApp
+    finances.tsx       - Payment tracking + profit reports + charts
     expenses.tsx       - Expense tracking
   hooks/
     use-auth.ts        - Authentication hook
@@ -50,12 +51,21 @@ shared/
 ## API Routes
 All routes require authentication (isAuthenticated middleware):
 - GET/POST /api/clients, PATCH/DELETE /api/clients/:id
+- GET /api/clients/:id/stats
 - GET/POST /api/services, PATCH/DELETE /api/services/:id
 - GET/POST /api/professionals, PATCH/DELETE /api/professionals/:id
 - GET/POST /api/appointments, PATCH/DELETE /api/appointments/:id
 - GET/POST /api/payments
 - GET/POST /api/expenses, DELETE /api/expenses/:id
 - GET /api/dashboard
+- GET /api/reports
+- GET /api/professional-stats
+
+Public routes (no auth):
+- GET /api/public/booking/:userId/services
+- GET /api/public/booking/:userId/professionals
+- GET /api/public/booking/:userId/slots?date=YYYY-MM-DD
+- POST /api/public/booking/:userId (with server-side validation)
 
 ## Design Tokens
 - Primary color: HSL 340 (rose/pink) - feminine, elegant
