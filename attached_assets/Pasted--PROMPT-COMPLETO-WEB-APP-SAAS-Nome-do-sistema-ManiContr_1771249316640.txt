@@ -1,0 +1,329 @@
+🚀 PROMPT COMPLETO — WEB APP SAAS
+💅 Nome do sistema: ManiControl
+🧠 CONTEXTO DO PROJETO
+
+Crie um Web App SaaS completo chamado ManiControl, um sistema profissional de gestão para salões de manicure.
+
+O sistema deve ser moderno, escalável, seguro e preparado para modelo de assinatura mensal (SaaS).
+
+O público-alvo são:
+
+Donas de salão
+
+Manicures autônomas
+
+Pequenos estúdios de beleza
+
+🎯 OBJETIVO PRINCIPAL
+
+Permitir que o salão controle:
+
+Agendamentos
+
+Clientes
+
+Serviços
+
+Profissionais
+
+Pagamentos
+
+Comissões
+
+Relatórios financeiros
+
+Assinaturas SaaS
+
+🔐 SISTEMA DE AUTENTICAÇÃO
+
+Login com email e senha
+
+Cadastro de usuário
+
+Recuperação de senha
+
+Níveis de acesso:
+
+Admin (dona do salão)
+
+Profissional
+
+Cada salão deve ter seu próprio ambiente (multi-tenant).
+
+🏠 DASHBOARD INTELIGENTE
+
+Exibir:
+
+Total de agendamentos do dia
+
+Faturamento do dia
+
+Faturamento do mês
+
+Próximos atendimentos
+
+Gráfico semanal de faturamento
+
+Ranking de profissionais
+
+Total de clientes ativos
+
+👩‍💼 GESTÃO DE CLIENTES
+
+Cadastro contendo:
+
+Nome
+
+Telefone (WhatsApp clicável)
+
+Email
+
+Data de aniversário
+
+Observações
+
+Foto (opcional)
+
+Funcionalidades:
+
+Histórico de atendimentos
+
+Histórico de pagamentos
+
+Total já gasto
+
+Último atendimento
+
+💅 GESTÃO DE SERVIÇOS
+
+Cadastro de serviços:
+
+Nome do serviço
+
+Categoria
+
+Duração (em minutos)
+
+Valor
+
+Profissional vinculado (ou todos)
+
+Exemplos:
+
+Esmaltação
+
+Alongamento em gel
+
+Manutenção
+
+Spa dos pés
+
+📅 SISTEMA DE AGENDAMENTO COMPLETO
+
+Calendário visual:
+
+Diário
+
+Semanal
+
+Mensal
+
+Criar agendamento com:
+
+Cliente
+
+Serviço
+
+Profissional
+
+Data
+
+Horário
+
+Status:
+
+Pendente
+
+Confirmado
+
+Cancelado
+
+Finalizado
+
+Extras:
+
+Bloqueio automático de horários ocupados
+
+Lembrete automático via WhatsApp
+
+Confirmação automática 24h antes
+
+💰 GESTÃO FINANCEIRA
+
+Registro de pagamentos
+
+Formas de pagamento:
+
+PIX
+
+Cartão
+
+Dinheiro
+
+Controle de despesas
+
+Controle de comissão por profissional
+
+Relatórios:
+
+Faturamento diário
+
+Faturamento mensal
+
+Lucro líquido
+
+Comissões pagas
+
+Serviços mais vendidos
+
+👩‍🔧 CONTROLE DE PROFISSIONAIS
+
+Cadastro:
+
+Nome
+
+Telefone
+
+Email
+
+Percentual de comissão
+
+Agenda individual
+
+Relatórios:
+
+Total atendido
+
+Total ganho
+
+Comissão acumulada
+
+💳 SISTEMA SAAS (MONETIZAÇÃO)
+
+Criar estrutura para planos:
+
+Plano Básico
+
+Plano Profissional
+
+Plano Premium
+
+Funções:
+
+Limite de profissionais por plano
+
+Limite de clientes por plano
+
+Controle de vencimento da assinatura
+
+Bloqueio automático após vencimento
+
+Integração preparada para Stripe ou Mercado Pago
+
+🎨 DESIGN
+
+Interface:
+
+Moderna
+
+Feminina elegante
+
+Minimalista
+
+Responsiva (Mobile + Desktop)
+
+Cores:
+
+Rosa pastel
+
+Branco
+
+Dourado suave
+
+UX:
+
+Intuitiva
+
+Rápida
+
+Clean
+
+🛠️ TECNOLOGIAS
+
+Frontend:
+
+Next.js
+
+Tailwind CSS
+
+ShadCN UI
+
+Backend:
+
+Node.js
+
+Prisma ORM
+
+PostgreSQL
+
+Autenticação:
+
+JWT ou NextAuth
+
+Deploy:
+
+Vercel (frontend)
+
+Railway ou Supabase (backend + banco)
+
+🗂️ ESTRUTURA DO BANCO DE DADOS
+
+Criar modelos para:
+
+User
+
+Salon
+
+Client
+
+Professional
+
+Service
+
+Appointment
+
+Payment
+
+Expense
+
+SubscriptionPlan
+
+Subscription
+
+Implementar relacionamento multi-tenant.
+
+📱 DIFERENCIAL EXTRA
+
+Transformar em PWA (instalável no celular)
+
+Notificações push
+
+Modo escuro
+
+Exportação de relatórios em PDF
+
+Backup automático
+
+🎯 OBJETIVO FINAL
+
+Gerar um sistema completo, funcional, pronto para produção e preparado para escalar como SaaS nacional.
