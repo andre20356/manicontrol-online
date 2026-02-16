@@ -190,6 +190,36 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/clients/:id/stats", isAuthenticated, async (req, res) => {
+    try {
+      const data = await storage.getClientStats(Number(req.params.id), getUserId(req));
+      res.json(data);
+    } catch (error) {
+      console.error("Client stats error:", error);
+      res.status(500).json({ message: "Failed to load client stats" });
+    }
+  });
+
+  app.get("/api/reports", isAuthenticated, async (req, res) => {
+    try {
+      const data = await storage.getReportsData(getUserId(req));
+      res.json(data);
+    } catch (error) {
+      console.error("Reports error:", error);
+      res.status(500).json({ message: "Failed to load reports" });
+    }
+  });
+
+  app.get("/api/professional-stats", isAuthenticated, async (req, res) => {
+    try {
+      const data = await storage.getProfessionalStats(getUserId(req));
+      res.json(data);
+    } catch (error) {
+      console.error("Professional stats error:", error);
+      res.status(500).json({ message: "Failed to load professional stats" });
+    }
+  });
+
   app.get("/api/expenses", isAuthenticated, async (req, res) => {
     const data = await storage.getExpenses(getUserId(req));
     res.json(data);

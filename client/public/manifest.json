@@ -1,0 +1,22 @@
+{
+  "name": "ManiControl - Gestao para Saloes",
+  "short_name": "ManiControl",
+  "description": "Sistema profissional de gestao para saloes de manicure",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e11d73",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

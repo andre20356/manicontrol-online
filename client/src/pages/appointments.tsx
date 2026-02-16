@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -12,8 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Calendar, Clock, User, Sparkles } from "lucide-react";
-import { format } from "date-fns";
+import { Plus, Calendar, Clock, User, Sparkles, ChevronLeft, ChevronRight, Check, X, CheckCircle2 } from "lucide-react";
+import { format, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, parseISO, isSameDay, addWeeks, subWeeks, addMonths, subMonths } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import type { Client, Service, Professional, Appointment } from "@shared/schema";
 
 const statusOptions = [
@@ -132,6 +133,163 @@ interface AppointmentWithNames extends Appointment {
   servicePrice?: string;
 }
 
+function StatusAction({ apt, status, icon: Icon, label }: { apt: AppointmentWithNames; status: string; icon: any; label: string }) {
+  const { toast } = useToast();
+  const mutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("PATCH", `/api/appointments/${apt.id}`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      toast({ title: `Agendamento ${label.toLowerCase()}` });
+    },
+  });
+  return (
+    <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); mutation.mutate(); }} disabled={mutation.isPending} data-testid={`button-status-${status}-${apt.id}`}>
+      <Icon className="w-4 h-4" />
+    </Button>
+  );
+}
+
+function AppointmentCard({ apt, onEdit }: { apt: AppointmentWithNames; onEdit: () => void }) {
+  const st = statusMap[apt.status] || statusMap.pending;
+  return (
+    <Card className="p-4 hover-elevate cursor-pointer" onClick={onEdit} data-testid={`card-apt-${apt.id}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1 flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Clock className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+            <span className="font-medium">{apt.time}</span>
+            <span className="text-muted-foreground">-</span>
+            <span className="text-sm">{apt.date}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1"><User className="w-3.5 h-3.5" /> {apt.clientName}</span>
+            <span className="flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> {apt.serviceName}</span>
+            <span>com {apt.professionalName}</span>
+          </div>
+          {apt.servicePrice && (
+            <span className="text-xs text-muted-foreground">R$ {Number(apt.servicePrice).toFixed(2)}</span>
+          )}
+        </div>
+        <div className="flex items-center gap-1 flex-shrink-0">
+          {apt.status === "pending" && (
+            <StatusAction apt={apt} status="confirmed" icon={Check} label="Confirmado" />
+          )}
+          {(apt.status === "pending" || apt.status === "confirmed") && (
+            <StatusAction apt={apt} status="cancelled" icon={X} label="Cancelado" />
+          )}
+          {apt.status === "confirmed" && (
+            <StatusAction apt={apt} status="completed" icon={CheckCircle2} label="Finalizado" />
+          )}
+          <Badge variant={st.variant}>{st.label}</Badge>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function WeekView({ appointments, onEdit }: { appointments: AppointmentWithNames[]; onEdit: (a: AppointmentWithNames) => void }) {
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
+  const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
+  const days = eachDayOfInterval({ start: weekStart, end: weekEnd });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <Button size="icon" variant="ghost" onClick={() => setCurrentDate(subWeeks(currentDate, 1))} data-testid="button-prev-week">
+          <ChevronLeft className="w-4 h-4" />
+        </Button>
+        <span className="text-sm font-medium" data-testid="text-week-range">
+          {format(weekStart, "d MMM", { locale: ptBR })} - {format(weekEnd, "d MMM yyyy", { locale: ptBR })}
+        </span>
+        <Button size="icon" variant="ghost" onClick={() => setCurrentDate(addWeeks(currentDate, 1))} data-testid="button-next-week">
+          <ChevronRight className="w-4 h-4" />
+        </Button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+        {days.map((day) => {
+          const dateStr = format(day, "yyyy-MM-dd");
+          const dayApts = appointments.filter((a) => a.date === dateStr).sort((a, b) => a.time.localeCompare(b.time));
+          const today = isToday(day);
+          return (
+            <div key={dateStr} className={`rounded-md border p-3 min-h-[120px] ${today ? "border-primary bg-primary/5" : "border-border"}`} data-testid={`day-cell-${dateStr}`}>
+              <p className={`text-xs font-medium mb-2 ${today ? "text-primary" : "text-muted-foreground"}`}>
+                {format(day, "EEE d", { locale: ptBR })}
+              </p>
+              <div className="space-y-1.5">
+                {dayApts.map((apt) => {
+                  const st = statusMap[apt.status] || statusMap.pending;
+                  return (
+                    <div key={apt.id} className="text-xs p-1.5 rounded-md bg-muted/50 cursor-pointer hover-elevate" onClick={() => onEdit(apt)} data-testid={`week-apt-${apt.id}`}>
+                      <span className="font-medium">{apt.time}</span>
+                      <p className="truncate text-muted-foreground">{apt.clientName}</p>
+                    </div>
+                  );
+                })}
+                {dayApts.length === 0 && (
+                  <p className="text-xs text-muted-foreground/50">-</p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function MonthView({ appointments, onEdit }: { appointments: AppointmentWithNames[]; onEdit: (a: AppointmentWithNames) => void }) {
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const monthStart = startOfMonth(currentDate);
+  const monthEnd = endOfMonth(currentDate);
+  const calStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+  const calEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
+  const allDays = eachDayOfInterval({ start: calStart, end: calEnd });
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <Button size="icon" variant="ghost" onClick={() => setCurrentDate(subMonths(currentDate, 1))} data-testid="button-prev-month">
+          <ChevronLeft className="w-4 h-4" />
+        </Button>
+        <span className="text-sm font-medium capitalize" data-testid="text-month-label">
+          {format(currentDate, "MMMM yyyy", { locale: ptBR })}
+        </span>
+        <Button size="icon" variant="ghost" onClick={() => setCurrentDate(addMonths(currentDate, 1))} data-testid="button-next-month">
+          <ChevronRight className="w-4 h-4" />
+        </Button>
+      </div>
+      <div className="grid grid-cols-7 gap-px bg-border rounded-md overflow-visible">
+        {["Seg", "Ter", "Qua", "Qui", "Sex", "Sab", "Dom"].map((d) => (
+          <div key={d} className="p-2 text-center text-xs font-medium text-muted-foreground bg-card">{d}</div>
+        ))}
+        {allDays.map((day) => {
+          const dateStr = format(day, "yyyy-MM-dd");
+          const dayApts = appointments.filter((a) => a.date === dateStr);
+          const inMonth = isSameMonth(day, currentDate);
+          const today = isToday(day);
+          return (
+            <div key={dateStr} className={`min-h-[80px] p-1.5 bg-card ${!inMonth ? "opacity-40" : ""} ${today ? "ring-1 ring-primary ring-inset" : ""}`} data-testid={`month-cell-${dateStr}`}>
+              <p className={`text-xs mb-1 ${today ? "text-primary font-bold" : ""}`}>{format(day, "d")}</p>
+              {dayApts.slice(0, 3).map((apt) => (
+                <div key={apt.id} className="text-[10px] leading-tight truncate px-1 py-0.5 rounded-sm bg-primary/10 text-primary mb-0.5 cursor-pointer" onClick={() => onEdit(apt)}>
+                  {apt.time} {apt.clientName}
+                </div>
+              ))}
+              {dayApts.length > 3 && (
+                <p className="text-[10px] text-muted-foreground pl-1">+{dayApts.length - 3} mais</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function Appointments() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Appointment | undefined>();
@@ -142,19 +300,23 @@ export default function Appointments() {
   const { data: services } = useQuery<Service[]>({ queryKey: ["/api/services"] });
   const { data: professionals } = useQuery<Professional[]>({ queryKey: ["/api/professionals"] });
 
-  const enriched = appointments?.map((a) => ({
+  const enriched = useMemo(() => appointments?.map((a) => ({
     ...a,
     clientName: clients?.find((c) => c.id === a.clientId)?.name || "Cliente",
     serviceName: services?.find((s) => s.id === a.serviceId)?.name || "Servico",
     professionalName: professionals?.find((p) => p.id === a.professionalId)?.name || "Profissional",
     servicePrice: services?.find((s) => s.id === a.serviceId)?.price || "0",
-  })) || [];
+  })) || [], [appointments, clients, services, professionals]);
 
   const todayAppointments = enriched.filter((a) => a.date === dateFilter).sort((a, b) => a.time.localeCompare(b.time));
-  const allAppointments = enriched.sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+
+  const handleEdit = (apt: AppointmentWithNames) => {
+    setEditing(apt);
+    setOpen(true);
+  };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-serif font-bold tracking-tight" data-testid="text-appointments-title">Agendamentos</h1>
@@ -175,8 +337,9 @@ export default function Appointments() {
 
       <Tabs defaultValue="day">
         <TabsList>
-          <TabsTrigger value="day" data-testid="tab-day">Por dia</TabsTrigger>
-          <TabsTrigger value="all" data-testid="tab-all">Todos</TabsTrigger>
+          <TabsTrigger value="day" data-testid="tab-day">Diario</TabsTrigger>
+          <TabsTrigger value="week" data-testid="tab-week">Semanal</TabsTrigger>
+          <TabsTrigger value="month" data-testid="tab-month">Mensal</TabsTrigger>
         </TabsList>
 
         <TabsContent value="day" className="space-y-4">
@@ -191,51 +354,28 @@ export default function Appointments() {
           ) : (
             <div className="space-y-3">
               {todayAppointments.map((apt) => (
-                <AppointmentCard key={apt.id} apt={apt} onEdit={() => { setEditing(apt); setOpen(true); }} />
+                <AppointmentCard key={apt.id} apt={apt} onEdit={() => handleEdit(apt)} />
               ))}
             </div>
           )}
         </TabsContent>
 
-        <TabsContent value="all" className="space-y-3">
+        <TabsContent value="week" className="pt-4">
           {isLoading ? (
             <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-md" />)}</div>
-          ) : allAppointments.length === 0 ? (
-            <Card className="p-12 text-center">
-              <Calendar className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-              <p className="text-muted-foreground">Nenhum agendamento encontrado</p>
-            </Card>
           ) : (
-            allAppointments.map((apt) => (
-              <AppointmentCard key={apt.id} apt={apt} onEdit={() => { setEditing(apt); setOpen(true); }} />
-            ))
+            <WeekView appointments={enriched} onEdit={handleEdit} />
+          )}
+        </TabsContent>
+
+        <TabsContent value="month" className="pt-4">
+          {isLoading ? (
+            <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-md" />)}</div>
+          ) : (
+            <MonthView appointments={enriched} onEdit={handleEdit} />
           )}
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-function AppointmentCard({ apt, onEdit }: { apt: AppointmentWithNames; onEdit: () => void }) {
-  const st = statusMap[apt.status] || statusMap.pending;
-  return (
-    <Card className="p-4 hover-elevate cursor-pointer" onClick={onEdit} data-testid={`card-apt-${apt.id}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Clock className="w-4 h-4 text-muted-foreground" />
-            <span className="font-medium">{apt.time}</span>
-            <span className="text-muted-foreground">-</span>
-            <span className="text-sm">{apt.date}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1"><User className="w-3.5 h-3.5" /> {apt.clientName}</span>
-            <span className="flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> {apt.serviceName}</span>
-            <span>com {apt.professionalName}</span>
-          </div>
-        </div>
-        <Badge variant={st.variant}>{st.label}</Badge>
-      </div>
-    </Card>
   );
 }

@@ -35,7 +35,10 @@ export interface IStorage {
   createExpense(data: InsertExpense): Promise<Expense>;
   deleteExpense(id: number, userId: string): Promise<void>;
 
+  getClientStats(clientId: number, userId: string): Promise<any>;
   getDashboardData(userId: string): Promise<any>;
+  getReportsData(userId: string): Promise<any>;
+  getProfessionalStats(userId: string): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -120,6 +123,120 @@ export class DatabaseStorage implements IStorage {
   }
   async deleteExpense(id: number, userId: string) {
     await db.delete(expenses).where(and(eq(expenses.id, id), eq(expenses.userId, userId)));
+  }
+
+  async getClientStats(clientId: number, userId: string) {
+    const clientAppointments = await db.select().from(appointments)
+      .where(and(eq(appointments.userId, userId), eq(appointments.clientId, clientId)));
+    const clientPayments = await db.select().from(payments)
+      .where(and(eq(payments.userId, userId), eq(payments.clientId, clientId)));
+    const allServices = await db.select().from(services).where(eq(services.userId, userId));
+    const allProfessionals = await db.select().from(professionals).where(eq(professionals.userId, userId));
+
+    const totalSpent = clientPayments.reduce((s, p) => s + Number(p.amount), 0);
+    const completedAppointments = clientAppointments.filter((a) => a.status === "completed");
+    const lastAppointment = completedAppointments.sort((a, b) => b.date.localeCompare(a.date))[0];
+
+    const history = clientAppointments
+      .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time))
+      .map((a) => ({
+        id: a.id,
+        date: a.date,
+        time: a.time,
+        status: a.status,
+        serviceName: allServices.find((s) => s.id === a.serviceId)?.name || "Servico",
+        servicePrice: allServices.find((s) => s.id === a.serviceId)?.price || "0",
+        professionalName: allProfessionals.find((p) => p.id === a.professionalId)?.name || "Profissional",
+      }));
+
+    return {
+      totalSpent: totalSpent.toFixed(2),
+      totalAppointments: clientAppointments.length,
+      completedAppointments: completedAppointments.length,
+      lastAppointment: lastAppointment ? lastAppointment.date : null,
+      history,
+    };
+  }
+
+  async getReportsData(userId: string) {
+    const [allPayments, allExpenses, allAppointments, allServices] = await Promise.all([
+      db.select().from(payments).where(eq(payments.userId, userId)),
+      db.select().from(expenses).where(eq(expenses.userId, userId)),
+      db.select().from(appointments).where(eq(appointments.userId, userId)),
+      db.select().from(services).where(eq(services.userId, userId)),
+    ]);
+
+    const currentMonth = new Date().toISOString().split("T")[0].substring(0, 7);
+    const monthPayments = allPayments.filter((p) => p.date.startsWith(currentMonth));
+    const monthExpenses = allExpenses.filter((e) => e.date.startsWith(currentMonth));
+    const monthRevenue = monthPayments.reduce((s, p) => s + Number(p.amount), 0);
+    const monthExpenseTotal = monthExpenses.reduce((s, e) => s + Number(e.amount), 0);
+    const monthProfit = monthRevenue - monthExpenseTotal;
+
+    const today = new Date().toISOString().split("T")[0];
+    const todayPayments = allPayments.filter((p) => p.date === today);
+    const todayRevenue = todayPayments.reduce((s, p) => s + Number(p.amount), 0);
+
+    const serviceCount: Record<number, { name: string; count: number; revenue: number }> = {};
+    const completedApts = allAppointments.filter((a) => a.status === "completed");
+    completedApts.forEach((a) => {
+      const svc = allServices.find((s) => s.id === a.serviceId);
+      if (svc) {
+        if (!serviceCount[svc.id]) serviceCount[svc.id] = { name: svc.name, count: 0, revenue: 0 };
+        serviceCount[svc.id].count++;
+        serviceCount[svc.id].revenue += Number(svc.price);
+      }
+    });
+    const popularServices = Object.values(serviceCount).sort((a, b) => b.count - a.count).slice(0, 10);
+
+    const methodBreakdown: Record<string, number> = {};
+    monthPayments.forEach((p) => {
+      methodBreakdown[p.method] = (methodBreakdown[p.method] || 0) + Number(p.amount);
+    });
+
+    return {
+      todayRevenue: todayRevenue.toFixed(2),
+      monthRevenue: monthRevenue.toFixed(2),
+      monthExpenses: monthExpenseTotal.toFixed(2),
+      monthProfit: monthProfit.toFixed(2),
+      popularServices,
+      methodBreakdown,
+    };
+  }
+
+  async getProfessionalStats(userId: string) {
+    const [allAppointments, allProfessionals, allServices, allPayments] = await Promise.all([
+      db.select().from(appointments).where(eq(appointments.userId, userId)),
+      db.select().from(professionals).where(eq(professionals.userId, userId)),
+      db.select().from(services).where(eq(services.userId, userId)),
+      db.select().from(payments).where(eq(payments.userId, userId)),
+    ]);
+
+    const currentMonth = new Date().toISOString().split("T")[0].substring(0, 7);
+
+    return allProfessionals.map((p) => {
+      const profApts = allAppointments.filter((a) => a.professionalId === p.id);
+      const profPayments = allPayments.filter((pay) => pay.professionalId === p.id);
+      const completed = profApts.filter((a) => a.status === "completed");
+      const monthCompleted = completed.filter((a) => a.date.startsWith(currentMonth));
+      const totalRevenue = profPayments.reduce((s, pay) => s + Number(pay.amount), 0);
+      const monthRevenue = profPayments.filter((pay) => pay.date.startsWith(currentMonth)).reduce((s, pay) => s + Number(pay.amount), 0);
+      const commission = monthRevenue * Number(p.commissionPercent) / 100;
+
+      return {
+        id: p.id,
+        name: p.name,
+        phone: p.phone,
+        email: p.email,
+        commissionPercent: p.commissionPercent,
+        totalAppointments: profApts.length,
+        completedAppointments: completed.length,
+        monthCompletedAppointments: monthCompleted.length,
+        totalRevenue: totalRevenue.toFixed(2),
+        monthRevenue: monthRevenue.toFixed(2),
+        monthCommission: commission.toFixed(2),
+      };
+    });
   }
 
   async getDashboardData(userId: string) {

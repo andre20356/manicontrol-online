@@ -8,9 +8,24 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, UserCheck, Phone, Mail, Percent } from "lucide-react";
+import { Plus, UserCheck, Phone, Mail, Percent, DollarSign, CalendarDays, TrendingUp } from "lucide-react";
 import type { Professional } from "@shared/schema";
+
+interface ProfessionalStat {
+  id: number;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  commissionPercent: string;
+  totalAppointments: number;
+  completedAppointments: number;
+  monthCompletedAppointments: number;
+  totalRevenue: string;
+  monthRevenue: string;
+  monthCommission: string;
+}
 
 function ProfessionalForm({ onSuccess, initial }: { onSuccess: () => void; initial?: Professional }) {
   const { toast } = useToast();
@@ -32,6 +47,7 @@ function ProfessionalForm({ onSuccess, initial }: { onSuccess: () => void; initi
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/professionals"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/professional-stats"] });
       toast({ title: initial ? "Profissional atualizado" : "Profissional cadastrado" });
       onSuccess();
     },
@@ -71,9 +87,10 @@ export default function Professionals() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Professional | undefined>();
   const { data: professionals, isLoading } = useQuery<Professional[]>({ queryKey: ["/api/professionals"] });
+  const { data: stats } = useQuery<ProfessionalStat[]>({ queryKey: ["/api/professional-stats"] });
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-serif font-bold tracking-tight" data-testid="text-professionals-title">Profissionais</h1>
@@ -92,40 +109,108 @@ export default function Professionals() {
         </Dialog>
       </div>
 
-      {isLoading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-md" />)}
-        </div>
-      ) : !professionals?.length ? (
-        <Card className="p-12 text-center">
-          <UserCheck className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-          <p className="text-muted-foreground">Nenhum profissional cadastrado</p>
-        </Card>
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {professionals.map((p) => (
-            <Card key={p.id} className="p-4 hover-elevate cursor-pointer" onClick={() => { setEditing(p); setOpen(true); }} data-testid={`card-prof-${p.id}`}>
-              <div className="flex items-start gap-3">
-                <Avatar className="w-10 h-10 flex-shrink-0">
-                  <AvatarFallback className="bg-primary/10 text-primary text-sm">
-                    {p.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium truncate">{p.name}</p>
-                  {p.phone && (
-                    <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1"><Phone className="w-3 h-3" /> {p.phone}</p>
-                  )}
-                  {p.email && (
-                    <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><Mail className="w-3 h-3" /> {p.email}</p>
-                  )}
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><Percent className="w-3 h-3" /> {p.commissionPercent}% comissao</p>
-                </div>
-              </div>
+      <Tabs defaultValue="list">
+        <TabsList>
+          <TabsTrigger value="list" data-testid="tab-prof-list">Equipe</TabsTrigger>
+          <TabsTrigger value="earnings" data-testid="tab-prof-earnings">Relatorio de ganhos</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="list" className="pt-4">
+          {isLoading ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-28 rounded-md" />)}
+            </div>
+          ) : !professionals?.length ? (
+            <Card className="p-12 text-center">
+              <UserCheck className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+              <p className="text-muted-foreground">Nenhum profissional cadastrado</p>
             </Card>
-          ))}
-        </div>
-      )}
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {professionals.map((p) => (
+                <Card key={p.id} className="p-4 hover-elevate cursor-pointer" onClick={() => { setEditing(p); setOpen(true); }} data-testid={`card-prof-${p.id}`}>
+                  <div className="flex items-start gap-3">
+                    <Avatar className="w-10 h-10 flex-shrink-0">
+                      <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                        {p.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">{p.name}</p>
+                      {p.phone && (
+                        <a href={`https://wa.me/55${p.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground flex items-center gap-1 mt-1" onClick={(e) => e.stopPropagation()}>
+                          <Phone className="w-3 h-3" /> {p.phone}
+                        </a>
+                      )}
+                      {p.email && (
+                        <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><Mail className="w-3 h-3" /> {p.email}</p>
+                      )}
+                      <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><Percent className="w-3 h-3" /> {p.commissionPercent}% comissao</p>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="earnings" className="space-y-4 pt-4">
+          {!stats?.length ? (
+            <Card className="p-12 text-center">
+              <DollarSign className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+              <p className="text-muted-foreground">Nenhum dado de ganhos disponivel</p>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {stats.map((p) => (
+                <Card key={p.id} className="p-5" data-testid={`earnings-prof-${p.id}`}>
+                  <div className="flex flex-wrap items-start gap-4">
+                    <Avatar className="w-12 h-12 flex-shrink-0">
+                      <AvatarFallback className="bg-primary/10 text-primary">
+                        {p.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-lg">{p.name}</p>
+                      <p className="text-sm text-muted-foreground">{p.commissionPercent}% comissao</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
+                    <div className="p-3 rounded-md bg-muted/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <CalendarDays className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">Atendimentos (mes)</span>
+                      </div>
+                      <p className="text-lg font-bold">{p.monthCompletedAppointments}</p>
+                    </div>
+                    <div className="p-3 rounded-md bg-muted/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">Receita (mes)</span>
+                      </div>
+                      <p className="text-lg font-bold text-blue-600 dark:text-blue-400">R$ {p.monthRevenue}</p>
+                    </div>
+                    <div className="p-3 rounded-md bg-muted/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <DollarSign className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">Comissao (mes)</span>
+                      </div>
+                      <p className="text-lg font-bold text-green-600 dark:text-green-400">R$ {p.monthCommission}</p>
+                    </div>
+                    <div className="p-3 rounded-md bg-muted/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <CalendarDays className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">Total geral</span>
+                      </div>
+                      <p className="text-lg font-bold">{p.completedAppointments}</p>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
