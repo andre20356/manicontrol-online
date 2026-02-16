@@ -148,7 +148,7 @@ function ClientDetail({ client, onBack }: { client: Client; onBack: () => void }
             <DialogTrigger asChild>
               <Button variant="outline" data-testid="button-edit-client">Editar</Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[90vh] overflow-y-auto">
               <DialogHeader><DialogTitle>Editar cliente</DialogTitle></DialogHeader>
               <ClientForm initial={client} onSuccess={() => { setEditOpen(false); queryClient.invalidateQueries({ queryKey: ["/api/clients"] }); }} />
             </DialogContent>
@@ -251,7 +251,7 @@ export default function Clients() {
           <DialogTrigger asChild>
             <Button data-testid="button-add-client"><Plus className="w-4 h-4 mr-2" /> Novo cliente</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Novo cliente</DialogTitle>
             </DialogHeader>

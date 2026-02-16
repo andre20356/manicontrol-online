@@ -100,7 +100,7 @@ export default function Professionals() {
           <DialogTrigger asChild>
             <Button data-testid="button-add-prof"><Plus className="w-4 h-4 mr-2" /> Novo profissional</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editing ? "Editar profissional" : "Novo profissional"}</DialogTitle>
             </DialogHeader>

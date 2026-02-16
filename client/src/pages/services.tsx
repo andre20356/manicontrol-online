@@ -96,7 +96,7 @@ export default function Services() {
           <DialogTrigger asChild>
             <Button data-testid="button-add-service"><Plus className="w-4 h-4 mr-2" /> Novo servico</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editing ? "Editar servico" : "Novo servico"}</DialogTitle>
             </DialogHeader>

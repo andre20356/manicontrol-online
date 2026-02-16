@@ -99,7 +99,7 @@ export default function Expenses() {
           <DialogTrigger asChild>
             <Button data-testid="button-add-expense"><Plus className="w-4 h-4 mr-2" /> Nova despesa</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Registrar despesa</DialogTitle>
             </DialogHeader>
