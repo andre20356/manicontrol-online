@@ -286,7 +286,8 @@ export async function registerRoutes(
         if (pending.length > 0) {
           return res.json({ found: true, blocked: true, client: { id: client.id, name: client.name }, pendingCount: pending.length });
         }
-        res.json({ found: true, blocked: false, client: { id: client.id, name: client.name } });
+        const upcoming = await storage.getClientUpcomingAppointments(req.params.userId, client.id);
+        res.json({ found: true, blocked: false, client: { id: client.id, name: client.name }, appointments: upcoming });
       } else {
         res.json({ found: false });
       }

@@ -32,6 +32,15 @@ interface ClientInfo {
   name: string;
 }
 
+interface ClientAppointment {
+  id: number;
+  date: string;
+  time: string;
+  serviceName: string;
+  professionalName: string;
+  status: string;
+}
+
 const ALL_SLOTS = [
   "08:00", "08:30", "09:00", "09:30", "10:00", "10:30",
   "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",
@@ -54,7 +63,7 @@ function formatPhone(value: string) {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
-type BookingPhase = "cpf" | "register" | "services" | "professionals" | "datetime" | "confirm";
+type BookingPhase = "cpf" | "register" | "myappointments" | "services" | "professionals" | "datetime" | "confirm";
 
 export default function PublicBooking() {
   const [, params] = useRoute("/book/:userId");
@@ -74,6 +83,8 @@ export default function PublicBooking() {
   const [client, setClient] = useState<ClientInfo | null>(null);
   const [blocked, setBlocked] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+
+  const [clientAppointments, setClientAppointments] = useState<ClientAppointment[]>([]);
 
   const [regName, setRegName] = useState("");
   const [regPhone, setRegPhone] = useState("");
@@ -140,7 +151,12 @@ export default function PublicBooking() {
           setBlocked(true);
           setPendingCount(data.pendingCount);
         } else {
-          setPhase("services");
+          setClientAppointments(data.appointments || []);
+          if (data.appointments && data.appointments.length > 0) {
+            setPhase("myappointments");
+          } else {
+            setPhase("services");
+          }
         }
       } else {
         setPhase("register");
@@ -220,6 +236,7 @@ export default function PublicBooking() {
     setPhase("cpf");
     setCpf("");
     setClient(null);
+    setClientAppointments([]);
     setRegName("");
     setRegPhone("");
     setRegEmail("");
@@ -232,7 +249,7 @@ export default function PublicBooking() {
 
   const nextDays = Array.from({ length: 14 }, (_, i) => addDays(new Date(), i));
 
-  const stepNumber = phase === "cpf" ? 1 : phase === "register" ? 1 : phase === "services" ? 2 : phase === "professionals" ? 3 : phase === "datetime" ? 4 : 5;
+  const stepNumber = phase === "cpf" ? 1 : phase === "register" ? 1 : phase === "myappointments" ? 2 : phase === "services" ? 2 : phase === "professionals" ? 3 : phase === "datetime" ? 4 : 5;
   const totalSteps = 5;
 
   if (loading) {
@@ -416,10 +433,51 @@ export default function PublicBooking() {
           </div>
         )}
 
+        {phase === "myappointments" && (
+          <div className="space-y-3" data-testid="step-myappointments">
+            <div className="flex items-center gap-2">
+              <Button size="icon" variant="ghost" onClick={() => { setPhase("cpf"); setCpf(""); setClient(null); setClientAppointments([]); setError(""); }} data-testid="button-back-from-appointments">
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <h2 className="text-lg font-semibold">Seus Agendamentos</h2>
+            </div>
+            <Card className="p-3 bg-muted/50">
+              <p className="text-sm flex items-center gap-2">
+                <User className="w-4 h-4 text-primary" />
+                <span className="text-muted-foreground">Ola, <strong className="text-foreground">{client?.name}</strong></span>
+              </p>
+            </Card>
+            <div className="space-y-2">
+              {clientAppointments.map(apt => (
+                <Card key={apt.id} className="p-4" data-testid={`card-appointment-${apt.id}`}>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <p className="font-medium">{apt.serviceName}</p>
+                      <p className="text-sm text-muted-foreground flex items-center gap-1">
+                        <User className="w-3.5 h-3.5" /> {apt.professionalName}
+                      </p>
+                      <p className="text-sm text-muted-foreground flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5" />
+                        {format(new Date(apt.date + "T12:00:00"), "dd/MM/yyyy", { locale: ptBR })} as {apt.time}
+                      </p>
+                    </div>
+                    <Badge variant={apt.status === "confirmed" ? "default" : "secondary"}>
+                      {apt.status === "confirmed" ? "Confirmado" : "Pendente"}
+                    </Badge>
+                  </div>
+                </Card>
+              ))}
+            </div>
+            <Button className="w-full" onClick={() => setPhase("services")} data-testid="button-new-booking-from-list">
+              <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> Fazer novo agendamento</span>
+            </Button>
+          </div>
+        )}
+
         {phase === "services" && (
           <div className="space-y-3" data-testid="step-services">
             <div className="flex items-center gap-2">
-              <Button size="icon" variant="ghost" onClick={() => { setPhase("cpf"); setCpf(""); setClient(null); setError(""); }} data-testid="button-back-step0">
+              <Button size="icon" variant="ghost" onClick={() => { if (clientAppointments.length > 0) { setPhase("myappointments"); } else { setPhase("cpf"); setCpf(""); setClient(null); setError(""); } }} data-testid="button-back-step0">
                 <ChevronLeft className="w-4 h-4" />
               </Button>
               <h2 className="text-lg font-semibold">Escolha o servico</h2>

@@ -4,7 +4,7 @@ import {
   type InsertClient, type InsertService, type InsertProfessional, type InsertAppointment, type InsertPayment, type InsertExpense,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, sql, desc, count } from "drizzle-orm";
+import { eq, and, sql, desc, count, gte, inArray } from "drizzle-orm";
 
 export interface IStorage {
   getClients(userId: string): Promise<Client[]>;
@@ -48,6 +48,7 @@ export interface IStorage {
   findOrCreateClient(userId: string, name: string, phone: string): Promise<Client>;
   createPublicClient(userId: string, data: { name: string; cpf: string; phone?: string; email?: string; birthday?: string }): Promise<Client>;
   createPublicAppointment(data: InsertAppointment): Promise<Appointment>;
+  getClientUpcomingAppointments(userId: string, clientId: number): Promise<Array<{ id: number; date: string; time: string; serviceName: string; professionalName: string; status: string }>>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -394,6 +395,29 @@ export class DatabaseStorage implements IStorage {
   async createPublicAppointment(data: InsertAppointment) {
     const [a] = await db.insert(appointments).values(data).returning();
     return a;
+  }
+
+  async getClientUpcomingAppointments(userId: string, clientId: number) {
+    const today = new Date().toISOString().split("T")[0];
+    const rows = await db.select({
+      id: appointments.id,
+      date: appointments.date,
+      time: appointments.time,
+      status: appointments.status,
+      serviceName: services.name,
+      professionalName: professionals.name,
+    })
+      .from(appointments)
+      .innerJoin(services, eq(services.id, appointments.serviceId))
+      .innerJoin(professionals, eq(professionals.id, appointments.professionalId))
+      .where(and(
+        eq(appointments.userId, userId),
+        eq(appointments.clientId, clientId),
+        gte(appointments.date, today),
+        inArray(appointments.status, ["pending", "confirmed"]),
+      ))
+      .orderBy(appointments.date, appointments.time);
+    return rows;
   }
 }
 
