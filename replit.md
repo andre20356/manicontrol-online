@@ -1,0 +1,67 @@
+# ManiControl - Salon Management SaaS
+
+## Overview
+ManiControl is a professional salon management web application designed for nail salons, autonomous manicurists, and small beauty studios. It provides comprehensive management of appointments, clients, services, professionals, payments, and expenses.
+
+## Tech Stack
+- **Frontend**: React + Vite + Tailwind CSS + shadcn/ui components
+- **Backend**: Express.js (Node.js)
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: Replit Auth (OpenID Connect)
+- **Routing**: wouter (client-side)
+- **State Management**: TanStack React Query
+
+## Project Structure
+```
+client/src/
+  App.tsx              - Main app with auth-gated routing
+  components/
+    app-sidebar.tsx    - Navigation sidebar
+    theme-provider.tsx - Dark/light mode provider
+    theme-toggle.tsx   - Theme toggle button
+    ui/                - shadcn/ui base components
+  pages/
+    landing.tsx        - Public landing page
+    dashboard.tsx      - Dashboard with stats & charts
+    clients.tsx        - Client management (CRUD)
+    services.tsx       - Service management (CRUD)
+    professionals.tsx  - Professional management (CRUD)
+    appointments.tsx   - Appointment scheduling (CRUD)
+    finances.tsx       - Payment tracking
+    expenses.tsx       - Expense tracking
+  hooks/
+    use-auth.ts        - Authentication hook
+  lib/
+    queryClient.ts     - API client & React Query setup
+    auth-utils.ts      - Auth utility functions
+
+server/
+  index.ts             - Express server setup
+  routes.ts            - All API routes (protected by auth)
+  storage.ts           - Database storage layer (IStorage interface)
+  db.ts                - Database connection
+  replit_integrations/auth/ - Replit Auth integration
+
+shared/
+  schema.ts            - Drizzle schema & types (clients, services, professionals, appointments, payments, expenses)
+  models/auth.ts       - Auth schema (users, sessions)
+```
+
+## API Routes
+All routes require authentication (isAuthenticated middleware):
+- GET/POST /api/clients, PATCH/DELETE /api/clients/:id
+- GET/POST /api/services, PATCH/DELETE /api/services/:id
+- GET/POST /api/professionals, PATCH/DELETE /api/professionals/:id
+- GET/POST /api/appointments, PATCH/DELETE /api/appointments/:id
+- GET/POST /api/payments
+- GET/POST /api/expenses, DELETE /api/expenses/:id
+- GET /api/dashboard
+
+## Design Tokens
+- Primary color: HSL 340 (rose/pink) - feminine, elegant
+- Fonts: Inter (sans), Playfair Display (serif), JetBrains Mono (mono)
+- Dark mode supported via class toggle
+
+## User Preferences
+- Language: Portuguese (Brazilian)
+- Multi-tenant: Each user sees only their own data (userId filtering)

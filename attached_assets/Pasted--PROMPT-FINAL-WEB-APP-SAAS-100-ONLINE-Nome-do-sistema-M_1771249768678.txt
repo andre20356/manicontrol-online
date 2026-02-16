@@ -1,0 +1,244 @@
+🚀 PROMPT FINAL — WEB APP SAAS 100% ONLINE
+💅 Nome do sistema: ManiControl
+🧠 CONTEXTO
+
+Crie um Web App SaaS completo chamado ManiControl, sistema de gestão para salão de manicure.
+
+⚠️ IMPORTANTE:
+O sistema deve funcionar 100% via navegador, sem necessidade de publicação em lojas de aplicativos.
+
+Deve ser:
+
+Responsivo (mobile + desktop)
+
+Rápido
+
+Seguro
+
+Escalável
+
+Preparado para modelo de assinatura
+
+🌐 ACESSO
+
+Acesso via URL (ex: app.manicontrol.com)
+
+Funcionar perfeitamente no celular via navegador
+
+Interface otimizada para mobile
+
+Pode ser transformado em PWA (instalável como atalho)
+
+🔐 AUTENTICAÇÃO
+
+Login com email e senha
+
+Recuperação de senha
+
+Multi-tenant (cada salão tem seu ambiente)
+
+Níveis:
+
+Admin
+
+Profissional
+
+🏠 DASHBOARD
+
+Exibir:
+
+Agendamentos do dia
+
+Faturamento diário
+
+Faturamento mensal
+
+Próximos atendimentos
+
+Gráfico semanal
+
+Ranking de profissionais
+
+Clientes ativos
+
+📅 AGENDAMENTOS
+
+Calendário:
+
+Diário
+
+Semanal
+
+Mensal
+
+Criar agendamento:
+
+Cliente
+
+Serviço
+
+Profissional
+
+Data e horário
+
+Status:
+
+Pendente
+
+Confirmado
+
+Cancelado
+
+Finalizado
+
+Regras:
+
+Bloquear horários ocupados
+
+Lembrete automático via WhatsApp
+
+Confirmação automática
+
+👩‍💼 CLIENTES
+
+Cadastro com:
+
+Nome
+
+Telefone (WhatsApp clicável)
+
+Email
+
+Aniversário
+
+Observações
+
+Extras:
+
+Histórico de atendimentos
+
+Total gasto
+
+Último atendimento
+
+💅 SERVIÇOS
+
+Cadastro:
+
+Nome
+
+Categoria
+
+Duração
+
+Valor
+
+Profissionais vinculados
+
+👩‍🔧 PROFISSIONAIS
+
+Cadastro:
+
+Nome
+
+Comissão (%)
+
+Agenda individual
+
+Relatório de ganhos
+
+💰 FINANCEIRO
+
+Registro de pagamentos
+
+PIX
+
+Cartão
+
+Dinheiro
+
+Controle de despesas
+
+Relatórios:
+
+Diário
+
+Mensal
+
+Lucro
+
+Serviços mais vendidos
+
+💳 MODELO SAAS
+
+Criar planos:
+
+Básico
+
+Profissional
+
+Premium
+
+Regras:
+
+Limite de profissionais
+
+Limite de clientes
+
+Controle de vencimento
+
+Bloqueio automático após atraso
+
+Integração com Stripe ou Mercado Pago
+
+🎨 DESIGN
+
+Feminino elegante
+
+Rosa pastel + branco + dourado
+
+Minimalista
+
+Rápido
+
+UX intuitiva
+
+🛠️ TECNOLOGIAS
+
+Frontend:
+
+Next.js
+
+Tailwind
+
+ShadCN
+
+Backend:
+
+Node.js
+
+Prisma
+
+PostgreSQL
+
+Hospedagem:
+
+Vercel
+
+Railway ou Supabase
+
+🚀 DIFERENCIAL
+
+PWA (instalável como app)
+
+Notificações push
+
+Backup automático
+
+Exportação em PDF
+
+Modo escuro
+
+🎯 OBJETIVO FINAL
+
+Criar um sistema web profissional, pronto para vender como SaaS no Brasil, com foco em salões de manicure.

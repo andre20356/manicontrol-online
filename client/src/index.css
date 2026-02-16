@@ -43,9 +43,9 @@
   --chart-3: 280 65% 50%;
   --chart-4: 195 75% 45%;
   --chart-5: 145 65% 42%;
-  --font-sans: Open Sans, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --font-sans: 'Inter', 'Open Sans', sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-mono: 'JetBrains Mono', Menlo, monospace;
   --radius: .5rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(340 8% 15% / 0.02);
   --shadow-xs: 0px 2px 0px 0px hsl(340 8% 15% / 0.03);
