@@ -7,7 +7,7 @@ ManiControl is a professional salon management web application designed for nail
 - **Frontend**: React + Vite + Tailwind CSS + shadcn/ui components
 - **Backend**: Express.js (Node.js)
 - **Database**: PostgreSQL with Drizzle ORM
-- **Authentication**: Replit Auth (OpenID Connect)
+- **Authentication**: Custom email/password auth (bcryptjs + express-session)
 - **Routing**: wouter (client-side)
 - **State Management**: TanStack React Query
 
@@ -44,7 +44,8 @@ server/
   db.ts                - Database connection
   stripeClient.ts      - Stripe client & StripeSync singleton
   webhookHandlers.ts   - Stripe webhook processing
-  replit_integrations/auth/ - Replit Auth integration
+  customAuth.ts          - Custom email/password auth (register, login, logout, password reset)
+  replit_integrations/auth/ - (Legacy Replit Auth, no longer used)
 
 scripts/
   seed-stripe-products.ts - Seeds 3 subscription plans in Stripe
@@ -74,6 +75,14 @@ Stripe routes:
 - POST /api/stripe/checkout (authenticated)
 - POST /api/stripe/portal (authenticated)
 - POST /api/stripe/webhook (Stripe webhook, raw body)
+
+Auth routes (public):
+- POST /api/auth/register (email, password, firstName, lastName)
+- POST /api/auth/login (email, password)
+- POST /api/auth/logout
+- GET /api/auth/user (session-based, returns current user)
+- POST /api/auth/forgot-password (email)
+- POST /api/auth/reset-password (token, password)
 
 Public routes (no auth):
 - GET /api/public/booking/:userId/services

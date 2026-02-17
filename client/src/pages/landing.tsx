@@ -1,7 +1,373 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Sparkles, Calendar, DollarSign, Users, ArrowRight, Star, Shield, Clock, BarChart3, Scissors } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { Scissors, Calendar, DollarSign, Users, ArrowRight, Star, Shield, Clock, BarChart3, Eye, EyeOff, ArrowLeft, Mail } from "lucide-react";
+
+type AuthView = "login" | "register" | "forgot" | "reset";
+
+function AuthForms() {
+  const [view, setView] = useState<AuthView>("login");
+  const [showPassword, setShowPassword] = useState(false);
+  const { login, register, isLoggingIn, isRegistering } = useAuth();
+  const { toast } = useToast();
+
+  const [loginForm, setLoginForm] = useState({ email: "", password: "" });
+  const [registerForm, setRegisterForm] = useState({ email: "", password: "", firstName: "", lastName: "" });
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [resetForm, setResetForm] = useState({ token: "", password: "", confirmPassword: "" });
+  const [forgotSent, setForgotSent] = useState(false);
+  const [resetToken, setResetToken] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await login(loginForm);
+    } catch (error: any) {
+      const msg = error?.message || "Erro ao fazer login";
+      let parsed = msg;
+      try { parsed = JSON.parse(msg)?.message || msg; } catch {}
+      toast({ title: parsed, variant: "destructive" });
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await register(registerForm);
+    } catch (error: any) {
+      const msg = error?.message || "Erro ao criar conta";
+      let parsed = msg;
+      try { parsed = JSON.parse(msg)?.message || msg; } catch {}
+      toast({ title: parsed, variant: "destructive" });
+    }
+  };
+
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest("POST", "/api/auth/forgot-password", { email: forgotEmail });
+      const data = await res.json();
+      if (data.resetToken) {
+        setResetToken(data.resetToken);
+        setResetForm({ ...resetForm, token: data.resetToken });
+        setView("reset");
+        toast({ title: "Token de recuperacao gerado. Redefina sua senha abaixo." });
+      } else {
+        setForgotSent(true);
+        toast({ title: "Se o email existir, voce podera redefinir sua senha." });
+      }
+    } catch {
+      toast({ title: "Erro ao processar solicitacao", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resetForm.password !== resetForm.confirmPassword) {
+      toast({ title: "As senhas nao coincidem", variant: "destructive" });
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest("POST", "/api/auth/reset-password", {
+        token: resetForm.token || resetToken,
+        password: resetForm.password,
+      });
+      const data = await res.json();
+      toast({ title: data.message || "Senha redefinida com sucesso" });
+      setView("login");
+    } catch (error: any) {
+      const msg = error?.message || "Erro ao redefinir senha";
+      let parsed = msg;
+      try { parsed = JSON.parse(msg)?.message || msg; } catch {}
+      toast({ title: parsed, variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="w-full max-w-sm space-y-6">
+      <div className="text-center space-y-2">
+        <div className="w-14 h-14 rounded-md bg-primary flex items-center justify-center mx-auto mb-4">
+          <Scissors className="w-7 h-7 text-primary-foreground" />
+        </div>
+        <h2 className="font-serif text-2xl font-bold tracking-tight">
+          {view === "login" && "Bem-vindo ao ManiControl"}
+          {view === "register" && "Criar sua conta"}
+          {view === "forgot" && "Recuperar senha"}
+          {view === "reset" && "Redefinir senha"}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {view === "login" && "Acesse sua conta para gerenciar seu salao"}
+          {view === "register" && "Preencha os dados para comecar"}
+          {view === "forgot" && "Informe seu email para recuperar o acesso"}
+          {view === "reset" && "Defina sua nova senha"}
+        </p>
+      </div>
+
+      {view === "login" && (
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="login-email">Email</Label>
+            <Input
+              id="login-email"
+              type="email"
+              placeholder="seu@email.com"
+              value={loginForm.email}
+              onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+              required
+              data-testid="input-login-email"
+            />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="login-password">Senha</Label>
+              <button
+                type="button"
+                onClick={() => setView("forgot")}
+                className="text-xs text-primary hover:underline"
+                data-testid="link-forgot-password"
+              >
+                Esqueceu a senha?
+              </button>
+            </div>
+            <div className="relative">
+              <Input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Sua senha"
+                value={loginForm.password}
+                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                required
+                data-testid="input-login-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+          <Button type="submit" size="lg" className="w-full" disabled={isLoggingIn} data-testid="button-login-submit">
+            {isLoggingIn ? "Entrando..." : "Entrar"}
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            Nao tem uma conta?{" "}
+            <button
+              type="button"
+              onClick={() => setView("register")}
+              className="text-primary hover:underline font-medium"
+              data-testid="link-go-register"
+            >
+              Criar conta gratuita
+            </button>
+          </p>
+        </form>
+      )}
+
+      {view === "register" && (
+        <form onSubmit={handleRegister} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="reg-first">Nome</Label>
+              <Input
+                id="reg-first"
+                placeholder="Seu nome"
+                value={registerForm.firstName}
+                onChange={(e) => setRegisterForm({ ...registerForm, firstName: e.target.value })}
+                data-testid="input-register-firstname"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="reg-last">Sobrenome</Label>
+              <Input
+                id="reg-last"
+                placeholder="Seu sobrenome"
+                value={registerForm.lastName}
+                onChange={(e) => setRegisterForm({ ...registerForm, lastName: e.target.value })}
+                data-testid="input-register-lastname"
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="reg-email">Email</Label>
+            <Input
+              id="reg-email"
+              type="email"
+              placeholder="seu@email.com"
+              value={registerForm.email}
+              onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+              required
+              data-testid="input-register-email"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="reg-password">Senha</Label>
+            <div className="relative">
+              <Input
+                id="reg-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Minimo 6 caracteres"
+                value={registerForm.password}
+                onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                required
+                minLength={6}
+                data-testid="input-register-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+          <Button type="submit" size="lg" className="w-full" disabled={isRegistering} data-testid="button-register-submit">
+            {isRegistering ? "Criando conta..." : "Criar conta gratuita"}
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            Ja tem uma conta?{" "}
+            <button
+              type="button"
+              onClick={() => setView("login")}
+              className="text-primary hover:underline font-medium"
+              data-testid="link-go-login"
+            >
+              Fazer login
+            </button>
+          </p>
+        </form>
+      )}
+
+      {view === "forgot" && (
+        <form onSubmit={handleForgot} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="forgot-email">Email</Label>
+            <Input
+              id="forgot-email"
+              type="email"
+              placeholder="seu@email.com"
+              value={forgotEmail}
+              onChange={(e) => setForgotEmail(e.target.value)}
+              required
+              data-testid="input-forgot-email"
+            />
+          </div>
+          {forgotSent && (
+            <div className="p-3 rounded-md bg-green-500/10 text-green-700 dark:text-green-400 text-sm flex items-start gap-2">
+              <Mail className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>Se o email existir no sistema, voce podera redefinir sua senha.</span>
+            </div>
+          )}
+          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting} data-testid="button-forgot-submit">
+            {isSubmitting ? "Enviando..." : "Recuperar senha"}
+          </Button>
+          <button
+            type="button"
+            onClick={() => { setView("login"); setForgotSent(false); }}
+            className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground w-full"
+            data-testid="link-back-login"
+          >
+            <ArrowLeft className="w-3 h-3" /> Voltar ao login
+          </button>
+        </form>
+      )}
+
+      {view === "reset" && (
+        <form onSubmit={handleReset} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="reset-password">Nova senha</Label>
+            <div className="relative">
+              <Input
+                id="reset-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Minimo 6 caracteres"
+                value={resetForm.password}
+                onChange={(e) => setResetForm({ ...resetForm, password: e.target.value })}
+                required
+                minLength={6}
+                data-testid="input-reset-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="reset-confirm">Confirmar nova senha</Label>
+            <Input
+              id="reset-confirm"
+              type={showPassword ? "text" : "password"}
+              placeholder="Repita a nova senha"
+              value={resetForm.confirmPassword}
+              onChange={(e) => setResetForm({ ...resetForm, confirmPassword: e.target.value })}
+              required
+              minLength={6}
+              data-testid="input-reset-confirm"
+            />
+          </div>
+          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting} data-testid="button-reset-submit">
+            {isSubmitting ? "Redefinindo..." : "Redefinir senha"}
+          </Button>
+          <button
+            type="button"
+            onClick={() => setView("login")}
+            className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground w-full"
+            data-testid="link-back-login-from-reset"
+          >
+            <ArrowLeft className="w-3 h-3" /> Voltar ao login
+          </button>
+        </form>
+      )}
+
+      {(view === "login" || view === "register") && (
+        <>
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+              <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+              Gratis para comecar - sem cartao de credito
+            </div>
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+              <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+              Configure em menos de 2 minutos
+            </div>
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+              <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+              Cancele quando quiser
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-muted-foreground">
+            Ao continuar, voce concorda com nossos{" "}
+            <span className="underline cursor-pointer">Termos de Uso</span> e{" "}
+            <span className="underline cursor-pointer">Politica de Privacidade</span>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
 
 export default function Landing() {
   return (
@@ -18,12 +384,7 @@ export default function Landing() {
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-features">Recursos</a>
             <a href="#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-pricing">Planos</a>
           </div>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <a href="/api/login">
-              <Button data-testid="button-login-nav">Entrar</Button>
-            </a>
-          </div>
+          <ThemeToggle />
         </div>
       </nav>
 
@@ -100,92 +461,7 @@ export default function Landing() {
           </div>
 
           <div className="flex flex-col justify-center items-center p-6 sm:p-12">
-            <div className="w-full max-w-sm space-y-8">
-              <div className="text-center space-y-2">
-                <div className="w-14 h-14 rounded-md bg-primary flex items-center justify-center mx-auto mb-4">
-                  <Scissors className="w-7 h-7 text-primary-foreground" />
-                </div>
-                <h2 className="font-serif text-2xl font-bold tracking-tight">Bem-vindo ao ManiControl</h2>
-                <p className="text-sm text-muted-foreground">
-                  Acesse sua conta para gerenciar seu salao
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <a href="/api/login" className="block">
-                  <Button variant="outline" size="lg" className="w-full" data-testid="button-login-google">
-                    <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
-                      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
-                      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                    </svg>
-                    Entrar com Google
-                  </Button>
-                </a>
-
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">ou</span>
-                  </div>
-                </div>
-
-                <a href="/api/login" className="block">
-                  <Button size="lg" className="w-full" data-testid="button-login-main">
-                    Entrar com sua conta
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </a>
-
-                <a href="/api/login" className="block">
-                  <Button variant="ghost" size="lg" className="w-full text-muted-foreground" data-testid="button-create-account">
-                    Criar conta gratuita
-                  </Button>
-                </a>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                  Gratis para comecar - sem cartao de credito
-                </div>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                  Configure em menos de 2 minutos
-                </div>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                  Cancele quando quiser
-                </div>
-              </div>
-
-              <p className="text-center text-xs text-muted-foreground pt-4">
-                Ao continuar, voce concorda com nossos{" "}
-                <span className="underline cursor-pointer">Termos de Uso</span> e{" "}
-                <span className="underline cursor-pointer">Politica de Privacidade</span>
-              </p>
-
-              <div className="lg:hidden pt-4">
-                <p className="text-xs text-center text-muted-foreground mb-3">Confiado por saloes em todo o Brasil</p>
-                <div className="flex justify-center gap-6 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <Shield className="w-3.5 h-3.5 text-green-500" />
-                    Seguro
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-green-500" />
-                    Rapido
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <BarChart3 className="w-3.5 h-3.5 text-green-500" />
-                    Completo
-                  </span>
-                </div>
-              </div>
-            </div>
+            <AuthForms />
           </div>
         </div>
       </section>
@@ -201,7 +477,7 @@ export default function Landing() {
               { icon: Calendar, title: "Agendamento Inteligente", desc: "Calendario visual com bloqueio automatico de horarios e confirmacoes." },
               { icon: Users, title: "Gestao de Clientes", desc: "Historico completo de atendimentos, pagamentos e preferencias." },
               { icon: DollarSign, title: "Controle Financeiro", desc: "Pagamentos, despesas, comissoes e relatorios detalhados." },
-              { icon: Sparkles, title: "Servicos e Categorias", desc: "Cadastre servicos com precos, duracao e profissionais vinculados." },
+              { icon: Scissors, title: "Servicos e Categorias", desc: "Cadastre servicos com precos, duracao e profissionais vinculados." },
               { icon: Star, title: "Ranking de Profissionais", desc: "Acompanhe desempenho, comissoes e produtividade da equipe." },
               { icon: BarChart3, title: "Relatorios Completos", desc: "Faturamento diario, mensal, lucro liquido e servicos mais vendidos." },
             ].map((feature) => (
@@ -242,7 +518,7 @@ export default function Landing() {
                     </li>
                   ))}
                 </ul>
-                <a href="/api/login">
+                <a href="#top">
                   <Button variant={plan.highlight ? "default" : "outline"} className="w-full" data-testid={`button-plan-${plan.name.toLowerCase()}`}>
                     Comecar
                   </Button>

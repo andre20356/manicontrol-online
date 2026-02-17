@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { setupCustomAuth, registerCustomAuthRoutes, isAuthenticated } from "./customAuth";
 import { z } from "zod";
 import {
   insertClientSchema, insertServiceSchema, insertProfessionalSchema,
@@ -33,11 +33,11 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  await setupAuth(app);
-  registerAuthRoutes(app);
+  setupCustomAuth(app);
+  registerCustomAuthRoutes(app);
 
   function getUserId(req: any): string {
-    return req.user?.claims?.sub;
+    return (req.session as any)?.userId || req.user?.id;
   }
 
   app.get("/api/dashboard", isAuthenticated, async (req, res) => {
