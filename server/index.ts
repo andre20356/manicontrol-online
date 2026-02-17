@@ -27,7 +27,13 @@ async function initStripe() {
     await runMigrations({ databaseUrl, schema: 'stripe' });
     console.log('Stripe schema ready');
 
-    const stripeSync = await getStripeSync();
+    let stripeSync;
+    try {
+      stripeSync = await getStripeSync();
+    } catch (credErr) {
+      console.warn('Stripe credentials not available, skipping Stripe sync:', (credErr as Error).message);
+      return;
+    }
 
     const replitDomains = process.env.REPLIT_DOMAINS;
     if (replitDomains) {
