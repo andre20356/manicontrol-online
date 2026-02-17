@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Sparkles, Calendar, DollarSign, Users, ArrowRight, Star } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Sparkles, Calendar, DollarSign, Users, ArrowRight, Star, Shield, Clock, BarChart3, Scissors } from "lucide-react";
 
 export default function Landing() {
   return (
@@ -9,7 +10,7 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-primary-foreground" />
+              <Scissors className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="font-serif text-xl font-semibold tracking-tight">ManiControl</span>
           </div>
@@ -17,74 +18,163 @@ export default function Landing() {
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-features">Recursos</a>
             <a href="#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-pricing">Planos</a>
           </div>
-          <a href="/api/login">
-            <Button data-testid="button-login">Entrar</Button>
-          </a>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <a href="/api/login">
+              <Button data-testid="button-login-nav">Entrar</Button>
+            </a>
+          </div>
         </div>
       </nav>
 
-      <section className="pt-32 pb-20 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-primary/10 text-primary text-sm font-medium">
-              <Star className="w-3 h-3" />
-              Sistema profissional para saloes
-            </div>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight">
-              Gerencie seu salao com{" "}
-              <span className="text-primary">elegancia</span>
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-lg leading-relaxed">
-              Controle agendamentos, clientes, pagamentos e comissoes em um unico lugar. Simples, moderno e feito para voce.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <a href="/api/login">
-                <Button size="lg" data-testid="button-get-started">
-                  Comecar agora <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </a>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-2">
-              <span className="flex items-center gap-1">
-                <svg className="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                Gratuito para comecar
-              </span>
-              <span className="flex items-center gap-1">
-                <svg className="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                Sem cartao de credito
-              </span>
+      <section className="pt-16 min-h-screen flex items-center">
+        <div className="w-full grid lg:grid-cols-2 min-h-[calc(100vh-4rem)]">
+          <div className="hidden lg:flex flex-col justify-center items-center p-12 bg-primary/5 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-primary/5" />
+            <div className="relative z-10 max-w-md space-y-8">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-primary/10 text-primary text-sm font-medium">
+                  <Star className="w-3 h-3" />
+                  N.1 em gestao de saloes
+                </div>
+                <h1 className="font-serif text-4xl xl:text-5xl font-bold leading-tight tracking-tight">
+                  Gerencie seu salao com{" "}
+                  <span className="text-primary">elegancia</span>
+                </h1>
+                <p className="text-muted-foreground leading-relaxed">
+                  Controle agendamentos, clientes, pagamentos e comissoes em um unico lugar. Simples, moderno e feito para voce.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <Card className="p-4 bg-background/80 backdrop-blur-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Calendar className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Agendamento Online</p>
+                      <p className="text-xs text-muted-foreground">Seus clientes agendam 24h pelo celular</p>
+                    </div>
+                  </div>
+                </Card>
+                <Card className="p-4 bg-background/80 backdrop-blur-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-md bg-green-500/10 flex items-center justify-center flex-shrink-0">
+                      <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Controle Financeiro</p>
+                      <p className="text-xs text-muted-foreground">Receitas, despesas e lucro em tempo real</p>
+                    </div>
+                  </div>
+                </Card>
+                <Card className="p-4 bg-background/80 backdrop-blur-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-md bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                      <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">Gestao de Equipe</p>
+                      <p className="text-xs text-muted-foreground">Comissoes e desempenho de cada profissional</p>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Shield className="w-3.5 h-3.5 text-green-500" />
+                  Dados seguros
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-green-500" />
+                  Suporte rapido
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <BarChart3 className="w-3.5 h-3.5 text-green-500" />
+                  Relatorios completos
+                </span>
+              </div>
             </div>
           </div>
-          <div className="hidden lg:block relative">
-            <div className="w-full aspect-square rounded-md bg-gradient-to-br from-primary/20 via-primary/5 to-accent flex items-center justify-center">
-              <div className="space-y-4 p-8 w-full max-w-sm">
-                <Card className="p-4 bg-background/80 backdrop-blur-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center"><Calendar className="w-5 h-5 text-primary" /></div>
-                    <div>
-                      <p className="text-sm font-medium">12 agendamentos hoje</p>
-                      <p className="text-xs text-muted-foreground">3 confirmados</p>
-                    </div>
+
+          <div className="flex flex-col justify-center items-center p-6 sm:p-12">
+            <div className="w-full max-w-sm space-y-8">
+              <div className="text-center space-y-2">
+                <div className="w-14 h-14 rounded-md bg-primary flex items-center justify-center mx-auto mb-4">
+                  <Scissors className="w-7 h-7 text-primary-foreground" />
+                </div>
+                <h2 className="font-serif text-2xl font-bold tracking-tight">Bem-vindo ao ManiControl</h2>
+                <p className="text-sm text-muted-foreground">
+                  Acesse sua conta para gerenciar seu salao
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <a href="/api/login" className="block">
+                  <Button size="lg" className="w-full" data-testid="button-login-main">
+                    <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" fill="currentColor"/>
+                    </svg>
+                    Entrar com sua conta
+                  </Button>
+                </a>
+
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
                   </div>
-                </Card>
-                <Card className="p-4 bg-background/80 backdrop-blur-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-md bg-green-500/10 flex items-center justify-center"><DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" /></div>
-                    <div>
-                      <p className="text-sm font-medium">R$ 2.450,00</p>
-                      <p className="text-xs text-muted-foreground">Faturamento do dia</p>
-                    </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">ou</span>
                   </div>
-                </Card>
-                <Card className="p-4 bg-background/80 backdrop-blur-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-md bg-purple-500/10 flex items-center justify-center"><Users className="w-5 h-5 text-purple-600 dark:text-purple-400" /></div>
-                    <div>
-                      <p className="text-sm font-medium">348 clientes</p>
-                      <p className="text-xs text-muted-foreground">+12 este mes</p>
-                    </div>
-                  </div>
-                </Card>
+                </div>
+
+                <a href="/api/login" className="block">
+                  <Button variant="outline" size="lg" className="w-full" data-testid="button-create-account">
+                    Criar conta gratuita
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </a>
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                  Gratis para comecar - sem cartao de credito
+                </div>
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                  Configure em menos de 2 minutos
+                </div>
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                  Cancele quando quiser
+                </div>
+              </div>
+
+              <p className="text-center text-xs text-muted-foreground pt-4">
+                Ao continuar, voce concorda com nossos{" "}
+                <span className="underline cursor-pointer">Termos de Uso</span> e{" "}
+                <span className="underline cursor-pointer">Politica de Privacidade</span>
+              </p>
+
+              <div className="lg:hidden pt-4">
+                <p className="text-xs text-center text-muted-foreground mb-3">Confiado por saloes em todo o Brasil</p>
+                <div className="flex justify-center gap-6 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <Shield className="w-3.5 h-3.5 text-green-500" />
+                    Seguro
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-green-500" />
+                    Rapido
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <BarChart3 className="w-3.5 h-3.5 text-green-500" />
+                    Completo
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -104,7 +194,7 @@ export default function Landing() {
               { icon: DollarSign, title: "Controle Financeiro", desc: "Pagamentos, despesas, comissoes e relatorios detalhados." },
               { icon: Sparkles, title: "Servicos e Categorias", desc: "Cadastre servicos com precos, duracao e profissionais vinculados." },
               { icon: Star, title: "Ranking de Profissionais", desc: "Acompanhe desempenho, comissoes e produtividade da equipe." },
-              { icon: ArrowRight, title: "Relatorios Completos", desc: "Faturamento diario, mensal, lucro liquido e servicos mais vendidos." },
+              { icon: BarChart3, title: "Relatorios Completos", desc: "Faturamento diario, mensal, lucro liquido e servicos mais vendidos." },
             ].map((feature) => (
               <Card key={feature.title} className="p-6 hover-elevate">
                 <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center mb-4">
