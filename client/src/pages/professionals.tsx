@@ -10,7 +10,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, UserCheck, Phone, Mail, Percent, DollarSign, CalendarDays, TrendingUp } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Plus, UserCheck, Phone, Mail, Percent, DollarSign, CalendarDays, TrendingUp, Pencil, Trash2 } from "lucide-react";
 import type { Professional } from "@shared/schema";
 
 interface ProfessionalStat {
@@ -86,8 +87,26 @@ function ProfessionalForm({ onSuccess, initial }: { onSuccess: () => void; initi
 export default function Professionals() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Professional | undefined>();
+  const [deleting, setDeleting] = useState<Professional | undefined>();
+  const { toast } = useToast();
   const { data: professionals, isLoading } = useQuery<Professional[]>({ queryKey: ["/api/professionals"] });
   const { data: stats } = useQuery<ProfessionalStat[]>({ queryKey: ["/api/professional-stats"] });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/professionals/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/professionals"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/professional-stats"] });
+      toast({ title: "Profissional excluido com sucesso" });
+      setDeleting(undefined);
+    },
+    onError: () => {
+      toast({ title: "Erro ao excluir profissional", variant: "destructive" });
+    },
+  });
 
   return (
     <div className="p-4 sm:p-6 space-y-6">
@@ -128,7 +147,7 @@ export default function Professionals() {
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {professionals.map((p) => (
-                <Card key={p.id} className="p-4 hover-elevate cursor-pointer" onClick={() => { setEditing(p); setOpen(true); }} data-testid={`card-prof-${p.id}`}>
+                <Card key={p.id} className="p-4" data-testid={`card-prof-${p.id}`}>
                   <div className="flex items-start gap-3">
                     <Avatar className="w-10 h-10 flex-shrink-0">
                       <AvatarFallback className="bg-primary/10 text-primary text-sm">
@@ -146,6 +165,14 @@ export default function Professionals() {
                         <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><Mail className="w-3 h-3" /> {p.email}</p>
                       )}
                       <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5"><Percent className="w-3 h-3" /> {p.commissionPercent}% comissao</p>
+                    </div>
+                    <div className="flex gap-1 flex-shrink-0">
+                      <Button size="icon" variant="ghost" onClick={() => { setEditing(p); setOpen(true); }} data-testid={`button-edit-prof-${p.id}`}>
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                      <Button size="icon" variant="ghost" onClick={() => setDeleting(p)} data-testid={`button-delete-prof-${p.id}`}>
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </Button>
                     </div>
                   </div>
                 </Card>
@@ -211,6 +238,27 @@ export default function Professionals() {
           )}
         </TabsContent>
       </Tabs>
+
+      <AlertDialog open={!!deleting} onOpenChange={(o) => { if (!o) setDeleting(undefined); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir profissional</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir <strong>{deleting?.name}</strong>? Esta acao nao pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete-prof">Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleting && deleteMutation.mutate(deleting.id)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-delete-prof"
+            >
+              {deleteMutation.isPending ? "Excluindo..." : "Excluir"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
