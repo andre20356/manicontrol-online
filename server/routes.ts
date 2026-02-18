@@ -349,7 +349,8 @@ export async function registerRoutes(
         FROM stripe.products p
         LEFT JOIN stripe.prices pr ON pr.product = p.id AND pr.active = true
         WHERE p.active = true
-        ORDER BY pr.unit_amount ASC NULLS LAST
+          AND p.metadata->>'tier' IS NOT NULL
+        ORDER BY (p.metadata->>'order')::int ASC, pr.unit_amount ASC NULLS LAST
       `);
 
       const productsMap = new Map();
@@ -374,7 +375,18 @@ export async function registerRoutes(
         }
       }
 
-      res.json(Array.from(productsMap.values()));
+      const tierMap = new Map<string, any>();
+      for (const product of productsMap.values()) {
+        const meta = typeof product.metadata === 'string' ? JSON.parse(product.metadata) : product.metadata;
+        const tier = meta?.tier;
+        if (tier) {
+          if (!tierMap.has(tier) || product.id > (tierMap.get(tier)?.id || '')) {
+            tierMap.set(tier, product);
+          }
+        }
+      }
+
+      res.json(Array.from(tierMap.values()));
     } catch (error) {
       console.error("Stripe products error:", error);
       res.status(500).json({ message: "Failed to load products" });
