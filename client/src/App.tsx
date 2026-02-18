@@ -20,6 +20,7 @@ import Finances from "@/pages/finances";
 import Expenses from "@/pages/expenses";
 import PublicBooking from "@/pages/booking";
 import Planos from "@/pages/planos";
+import ResetPassword from "@/pages/reset-password";
 
 function AuthenticatedRouter() {
   return (
@@ -90,6 +91,7 @@ function App() {
           <Toaster />
           <Switch>
             <Route path="/book/:userId" component={PublicBooking} />
+            <Route path="/reset-password" component={ResetPassword} />
             <Route><AppContent /></Route>
           </Switch>
         </TooltipProvider>

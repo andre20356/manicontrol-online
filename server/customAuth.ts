@@ -7,6 +7,7 @@ import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { sql } from "drizzle-orm";
+import { getUncachableResendClient, buildPasswordResetEmail } from "./resendClient";
 
 export function setupCustomAuth(app: Express) {
   app.set("trust proxy", 1);
@@ -161,7 +162,7 @@ export function registerCustomAuthRoutes(app: Express) {
       const [user] = await db.select().from(users).where(eq(users.email, emailLower));
 
       if (!user) {
-        return res.json({ success: true, message: "Se o email existir, um link de recuperacao sera gerado" });
+        return res.json({ success: true, message: "Se o email existir, um link de recuperacao sera enviado" });
       }
 
       const token = crypto.randomBytes(32).toString("hex");
@@ -175,10 +176,28 @@ export function registerCustomAuthRoutes(app: Express) {
         })
         .where(eq(users.id, user.id));
 
+      const baseUrl = `${req.protocol}://${req.get("host")}`;
+      const resetUrl = `${baseUrl}/reset-password?token=${token}`;
+
+      try {
+        const { client: resend, fromEmail } = await getUncachableResendClient();
+        const htmlContent = buildPasswordResetEmail(resetUrl, user.firstName);
+
+        await resend.emails.send({
+          from: fromEmail || "ManiControl <noreply@resend.dev>",
+          to: emailLower,
+          subject: "Redefinir sua senha - ManiControl",
+          html: htmlContent,
+        });
+
+        console.log(`Password reset email sent to ${emailLower}`);
+      } catch (emailErr) {
+        console.error("Failed to send reset email:", emailErr);
+      }
+
       res.json({
         success: true,
-        message: "Link de recuperacao gerado",
-        resetToken: token,
+        message: "Se o email existir, um link de recuperacao sera enviado",
       });
     } catch (error) {
       console.error("Forgot password error:", error);

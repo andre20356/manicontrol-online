@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Scissors, Calendar, DollarSign, Users, ArrowRight, Star, Shield, Clock, BarChart3, Eye, EyeOff, ArrowLeft, Mail } from "lucide-react";
 
-type AuthView = "login" | "register" | "forgot" | "reset";
+type AuthView = "login" | "register" | "forgot";
 
 function AuthForms() {
   const [view, setView] = useState<AuthView>("login");
@@ -20,9 +20,7 @@ function AuthForms() {
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
   const [registerForm, setRegisterForm] = useState({ email: "", password: "", firstName: "", lastName: "" });
   const [forgotEmail, setForgotEmail] = useState("");
-  const [resetForm, setResetForm] = useState({ token: "", password: "", confirmPassword: "" });
   const [forgotSent, setForgotSent] = useState(false);
-  const [resetToken, setResetToken] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -53,44 +51,10 @@ function AuthForms() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await apiRequest("POST", "/api/auth/forgot-password", { email: forgotEmail });
-      const data = await res.json();
-      if (data.resetToken) {
-        setResetToken(data.resetToken);
-        setResetForm({ ...resetForm, token: data.resetToken });
-        setView("reset");
-        toast({ title: "Token de recuperacao gerado. Redefina sua senha abaixo." });
-      } else {
-        setForgotSent(true);
-        toast({ title: "Se o email existir, voce podera redefinir sua senha." });
-      }
+      await apiRequest("POST", "/api/auth/forgot-password", { email: forgotEmail });
+      setForgotSent(true);
     } catch {
       toast({ title: "Erro ao processar solicitacao", variant: "destructive" });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleReset = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (resetForm.password !== resetForm.confirmPassword) {
-      toast({ title: "As senhas nao coincidem", variant: "destructive" });
-      return;
-    }
-    setIsSubmitting(true);
-    try {
-      const res = await apiRequest("POST", "/api/auth/reset-password", {
-        token: resetForm.token || resetToken,
-        password: resetForm.password,
-      });
-      const data = await res.json();
-      toast({ title: data.message || "Senha redefinida com sucesso" });
-      setView("login");
-    } catch (error: any) {
-      const msg = error?.message || "Erro ao redefinir senha";
-      let parsed = msg;
-      try { parsed = JSON.parse(msg)?.message || msg; } catch {}
-      toast({ title: parsed, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
@@ -106,13 +70,11 @@ function AuthForms() {
           {view === "login" && "Bem-vindo ao ManiControl"}
           {view === "register" && "Criar sua conta"}
           {view === "forgot" && "Recuperar senha"}
-          {view === "reset" && "Redefinir senha"}
         </h2>
         <p className="text-sm text-muted-foreground">
           {view === "login" && "Acesse sua conta para gerenciar seu salao"}
           {view === "register" && "Preencha os dados para comecar"}
           {view === "forgot" && "Informe seu email para recuperar o acesso"}
-          {view === "reset" && "Defina sua nova senha"}
         </p>
       </div>
 
@@ -256,90 +218,55 @@ function AuthForms() {
       )}
 
       {view === "forgot" && (
-        <form onSubmit={handleForgot} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="forgot-email">Email</Label>
-            <Input
-              id="forgot-email"
-              type="email"
-              placeholder="seu@email.com"
-              value={forgotEmail}
-              onChange={(e) => setForgotEmail(e.target.value)}
-              required
-              data-testid="input-forgot-email"
-            />
-          </div>
-          {forgotSent && (
-            <div className="p-3 rounded-md bg-green-500/10 text-green-700 dark:text-green-400 text-sm flex items-start gap-2">
-              <Mail className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              <span>Se o email existir no sistema, voce podera redefinir sua senha.</span>
-            </div>
-          )}
-          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting} data-testid="button-forgot-submit">
-            {isSubmitting ? "Enviando..." : "Recuperar senha"}
-          </Button>
-          <button
-            type="button"
-            onClick={() => { setView("login"); setForgotSent(false); }}
-            className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground w-full"
-            data-testid="link-back-login"
-          >
-            <ArrowLeft className="w-3 h-3" /> Voltar ao login
-          </button>
-        </form>
-      )}
-
-      {view === "reset" && (
-        <form onSubmit={handleReset} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="reset-password">Nova senha</Label>
-            <div className="relative">
-              <Input
-                id="reset-password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Minimo 6 caracteres"
-                value={resetForm.password}
-                onChange={(e) => setResetForm({ ...resetForm, password: e.target.value })}
-                required
-                minLength={6}
-                data-testid="input-reset-password"
-              />
+        <>
+          {forgotSent ? (
+            <div className="space-y-4">
+              <div className="p-4 rounded-md bg-green-500/10 text-center space-y-2">
+                <Mail className="w-8 h-8 text-green-600 dark:text-green-400 mx-auto" />
+                <p className="text-sm font-medium text-green-700 dark:text-green-400">Email enviado!</p>
+                <p className="text-sm text-muted-foreground">
+                  Se houver uma conta com o email <strong>{forgotEmail}</strong>, voce recebera um link para redefinir sua senha. Verifique sua caixa de entrada e spam.
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                tabIndex={-1}
+                onClick={() => { setView("login"); setForgotSent(false); setForgotEmail(""); }}
+                className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground w-full"
+                data-testid="link-back-login"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                <ArrowLeft className="w-3 h-3" /> Voltar ao login
               </button>
             </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="reset-confirm">Confirmar nova senha</Label>
-            <Input
-              id="reset-confirm"
-              type={showPassword ? "text" : "password"}
-              placeholder="Repita a nova senha"
-              value={resetForm.confirmPassword}
-              onChange={(e) => setResetForm({ ...resetForm, confirmPassword: e.target.value })}
-              required
-              minLength={6}
-              data-testid="input-reset-confirm"
-            />
-          </div>
-          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting} data-testid="button-reset-submit">
-            {isSubmitting ? "Redefinindo..." : "Redefinir senha"}
-          </Button>
-          <button
-            type="button"
-            onClick={() => setView("login")}
-            className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground w-full"
-            data-testid="link-back-login-from-reset"
-          >
-            <ArrowLeft className="w-3 h-3" /> Voltar ao login
-          </button>
-        </form>
+          ) : (
+            <form onSubmit={handleForgot} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="forgot-email">Email</Label>
+                <Input
+                  id="forgot-email"
+                  type="email"
+                  placeholder="seu@email.com"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  required
+                  data-testid="input-forgot-email"
+                />
+              </div>
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting} data-testid="button-forgot-submit">
+                {isSubmitting ? "Enviando..." : "Enviar link de recuperacao"}
+              </Button>
+              <button
+                type="button"
+                onClick={() => { setView("login"); setForgotSent(false); }}
+                className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground w-full"
+                data-testid="link-back-login"
+              >
+                <ArrowLeft className="w-3 h-3" /> Voltar ao login
+              </button>
+            </form>
+          )}
+        </>
       )}
+
 
       {(view === "login" || view === "register") && (
         <>
