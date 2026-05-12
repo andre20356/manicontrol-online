@@ -491,27 +491,7 @@ export async function registerRoutes(
       const plan = getPlanInfo(tier, interval);
       const host = `${req.protocol}://${req.get("host")}`;
 
-      let customerId: string | undefined;
-
-      if (user.abacatepayCustomerId) {
-        customerId = user.abacatepayCustomerId;
-      } else if (user.email) {
-        try {
-          const customerRes = await (abacate as any).customers.create({
-            name: `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email,
-            email: user.email,
-          });
-          customerId = customerRes?.data?.id;
-          if (customerId) {
-            await db.update(users).set({ abacatepayCustomerId: customerId }).where(eq(users.id, userId));
-          }
-        } catch {
-          // proceed without customer id
-        }
-      }
-
       const billingPayload: any = {
-        frequency: "ONE_TIME",
         methods: ["PIX"],
         products: [{ externalId: plan.externalId, name: plan.name, quantity: 1, price: plan.price }],
         returnUrl: `${host}/planos`,
@@ -519,8 +499,8 @@ export async function registerRoutes(
         metadata: { userId, tier, interval },
       };
 
-      const billing = await (abacate as any).billing.create(billingPayload);
-      console.log("AbacatePay billing raw response:", JSON.stringify(billing));
+      const billing = await (abacate as any).billing.createLink(billingPayload);
+      console.log("AbacatePay billing.createLink response:", JSON.stringify(billing));
 
       const url = billing?.data?.url || billing?.url || billing?.checkoutUrl;
 

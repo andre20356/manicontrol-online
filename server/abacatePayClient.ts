@@ -1,4 +1,6 @@
-import AbacatePaySDK from "abacatepay-nodejs-sdk";
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+const AbacatePaySDK: (apiKey: string) => any = require("abacatepay-nodejs-sdk").default;
 
 const PLANS = {
   pro: {
