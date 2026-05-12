@@ -565,23 +565,42 @@ export async function registerRoutes(
   app.post("/api/abacatepay/webhook", async (req, res) => {
     try {
       const event = req.body;
-      console.log("AbacatePay webhook event:", event?.event || event?.type, JSON.stringify(event).slice(0, 300));
-
       const eventType: string = event?.event || event?.type || "";
-      const metadata = event?.data?.metadata || event?.metadata || {};
-      const userId: string | undefined = metadata?.userId;
+      console.log("AbacatePay webhook:", eventType, JSON.stringify(event).slice(0, 400));
 
-      if (userId && (eventType === "billing.paid" || eventType === "BILLING_PAID" || eventType.toLowerCase().includes("paid") || eventType.toLowerCase().includes("completed"))) {
-        const tier = metadata?.tier || "pro";
-        const interval = metadata?.interval || "monthly";
+      const ACTIVATION_EVENTS = [
+        "checkout.completed",
+        "subscription.completed",
+        "subscription.renewed",
+      ];
 
-        await db.update(users).set({
-          abacatepaySubscriptionStatus: "active",
-          abacatepaySubscriptionTier: tier,
-          abacatepaySubscriptionInterval: interval,
-        }).where(eq(users.id, userId));
+      const isActivation = ACTIVATION_EVENTS.includes(eventType);
 
-        console.log(`AbacatePay: activated ${tier}/${interval} for user ${userId}`);
+      if (isActivation) {
+        const metadata = event?.data?.metadata || event?.metadata || {};
+        const userId: string | undefined = metadata?.userId;
+
+        if (userId) {
+          const tier = metadata?.tier || "pro";
+          const interval = metadata?.interval || "monthly";
+
+          await db.update(users).set({
+            abacatepaySubscriptionStatus: "active",
+            abacatepaySubscriptionTier: tier,
+            abacatepaySubscriptionInterval: interval,
+          }).where(eq(users.id, userId));
+
+          console.log(`AbacatePay [${eventType}]: plano ${tier}/${interval} ativado para userId=${userId}`);
+        } else {
+          console.warn("AbacatePay webhook: userId ausente no metadata", metadata);
+        }
+      } else if (eventType === "subscription.cancelled") {
+        const metadata = event?.data?.metadata || event?.metadata || {};
+        const userId: string | undefined = metadata?.userId;
+        if (userId) {
+          await db.update(users).set({ abacatepaySubscriptionStatus: "cancelled" }).where(eq(users.id, userId));
+          console.log(`AbacatePay: assinatura cancelada para userId=${userId}`);
+        }
       }
 
       res.json({ received: true });
