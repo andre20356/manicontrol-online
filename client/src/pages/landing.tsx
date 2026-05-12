@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -309,6 +310,8 @@ function AuthForms() {
 }
 
 export default function Landing() {
+  const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");
+
   return (
     <div className="min-h-screen bg-background">
       {/* Navbar */}
@@ -457,19 +460,70 @@ export default function Landing() {
       {/* Pricing Section */}
       <section id="pricing" className="py-24 px-4 sm:px-6 bg-card/20">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-14">
+          <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-primary/10 border border-primary/20 text-primary text-xs font-semibold mb-4">
               <Zap className="w-3 h-3" />
               Planos
             </div>
             <h2 className="text-3xl font-bold mb-3">Preços simples e transparentes</h2>
-            <p className="text-muted-foreground">Escolha o melhor para o seu negócio.</p>
+            <p className="text-muted-foreground mb-8">Escolha o melhor para o seu negócio.</p>
+
+            {/* Billing toggle */}
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted border border-border/50">
+              <button
+                onClick={() => setBillingInterval("month")}
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                  billingInterval === "month"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                data-testid="button-billing-monthly"
+              >
+                Mensal
+              </button>
+              <button
+                onClick={() => setBillingInterval("year")}
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+                  billingInterval === "year"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                data-testid="button-billing-yearly"
+              >
+                Anual
+                <Badge className="bg-primary/15 text-primary border-0 text-[10px] px-1.5 py-0 font-semibold">
+                  -49%
+                </Badge>
+              </button>
+            </div>
           </div>
+
           <div className="grid sm:grid-cols-3 gap-5">
             {[
-              { name: "Básico", price: "Grátis", features: ["1 Profissional", "50 Clientes", "Agendamentos", "Relatórios básicos"] },
-              { name: "Profissional", price: "R$ 49/mês", features: ["5 Profissionais", "500 Clientes", "Controle financeiro", "Relatórios completos"], highlight: true },
-              { name: "Premium", price: "R$ 99/mês", features: ["Profissionais ilimitados", "Clientes ilimitados", "Suporte prioritário", "Todas as funcionalidades"] },
+              {
+                name: "Básico",
+                monthlyPrice: null,
+                annualPrice: null,
+                label: "Grátis",
+                features: ["1 Profissional", "50 Clientes", "Agendamentos básicos", "Relatórios simples"],
+                highlight: false,
+              },
+              {
+                name: "Profissional",
+                monthlyPrice: 49,
+                annualPrice: 297.90,
+                annualMonthly: 24.83,
+                features: ["5 Profissionais", "500 Clientes", "Controle financeiro", "Relatórios completos", "Suporte prioritário"],
+                highlight: true,
+              },
+              {
+                name: "Premium",
+                monthlyPrice: 99,
+                annualPrice: 790.90,
+                annualMonthly: 65.91,
+                features: ["Profissionais ilimitados", "Clientes ilimitados", "Suporte VIP 24h", "Todas as funcionalidades", "API e integrações"],
+                highlight: false,
+              },
             ].map((plan, i) => (
               <motion.div
                 key={plan.name}
@@ -478,16 +532,41 @@ export default function Landing() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.4 }}
               >
-                <Card className={`p-6 flex flex-col h-full border-border/50 relative ${plan.highlight ? "border-primary/40 bg-primary/5 shadow-xl shadow-primary/10" : ""}`}>
+                <Card className={`p-6 flex flex-col h-full relative ${plan.highlight ? "border-primary/50 bg-primary/5 shadow-xl shadow-primary/10" : "border-border/50"}`}>
                   {plan.highlight && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-bold">
-                      Popular
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-bold whitespace-nowrap">
+                      Mais Popular
                     </div>
                   )}
                   <h3 className="font-bold text-lg text-foreground">{plan.name}</h3>
-                  <div className="my-4">
-                    <span className="text-3xl font-bold text-foreground">{plan.price}</span>
+
+                  <div className="my-4 min-h-[4rem]">
+                    {plan.label ? (
+                      <span className="text-3xl font-bold text-foreground">Grátis</span>
+                    ) : billingInterval === "month" ? (
+                      <>
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-3xl font-bold text-foreground">
+                            R$ {plan.monthlyPrice?.toFixed(2).replace(".", ",")}
+                          </span>
+                          <span className="text-sm text-muted-foreground">/mês</span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-3xl font-bold text-foreground">
+                            R$ {plan.annualMonthly?.toFixed(2).replace(".", ",")}
+                          </span>
+                          <span className="text-sm text-muted-foreground">/mês</span>
+                        </div>
+                        <p className="text-xs text-primary font-medium mt-1">
+                          R$ {plan.annualPrice?.toFixed(2).replace(".", ",")} cobrado anualmente
+                        </p>
+                      </>
+                    )}
                   </div>
+
                   <ul className="space-y-2.5 mb-6 flex-1">
                     {plan.features.map((f) => (
                       <li key={f} className="text-sm text-muted-foreground flex items-center gap-2.5">
@@ -496,19 +575,30 @@ export default function Landing() {
                       </li>
                     ))}
                   </ul>
+
                   <a href="#top">
                     <Button
                       variant={plan.highlight ? "default" : "outline"}
                       className="w-full rounded-xl"
                       data-testid={`button-plan-${plan.name.toLowerCase()}`}
                     >
-                      Começar
+                      {plan.label ? "Começar grátis" : "Começar teste grátis"}
                     </Button>
                   </a>
                 </Card>
               </motion.div>
             ))}
           </div>
+
+          {billingInterval === "year" && (
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center text-xs text-muted-foreground mt-6"
+            >
+              Plano anual cobrado à vista · Cancele a qualquer momento
+            </motion.p>
+          )}
         </div>
       </section>
 
