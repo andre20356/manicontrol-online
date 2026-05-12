@@ -23,7 +23,7 @@ client/src/
   pages/
     landing.tsx        - Public landing page
     booking.tsx        - Public booking page (4-step wizard, no auth required)
-    planos.tsx         - Subscription plans & pricing page (Stripe checkout)
+    planos.tsx         - Subscription plans & pricing page (Stripe + AbacatePay checkout)
     dashboard.tsx      - Dashboard with stats & charts
     clients.tsx        - Client management (CRUD) + detail view with stats
     services.tsx       - Service management (CRUD)
@@ -67,6 +67,12 @@ All routes require authentication (isAuthenticated middleware):
 - GET /api/dashboard
 - GET /api/reports
 - GET /api/professional-stats
+
+AbacatePay routes (subscription billing only):
+- POST /api/abacatepay/checkout (authenticated) — cria checkout PIX/Cartão
+- GET /api/abacatepay/subscription (authenticated) — status da assinatura
+- POST /api/abacatepay/webhook (public) — webhook de confirmação de pagamento
+- Webhook URL produção: https://manicontrol.online/api/abacatepay/webhook
 
 Stripe routes:
 - GET /api/stripe/publishable-key (public)
