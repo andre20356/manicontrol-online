@@ -1,15 +1,11 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Check, Crown, Sparkles, Star, ExternalLink, Loader2, CreditCard, QrCode, ShieldCheck } from "lucide-react";
+import { Check, Crown, Sparkles, Star, ExternalLink, Loader2, CreditCard, QrCode } from "lucide-react";
 import { useState } from "react";
 import { useSearch } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
@@ -52,41 +48,14 @@ const ABACATEPAY_PRICES: Record<string, Record<string, number>> = {
 
 type PaymentMethod = "abacatepay" | "stripe";
 
-interface CheckoutTarget {
-  tier: string;
-  interval: "monthly" | "yearly";
-  productName: string;
-  price: number;
-}
-
-function formatCPF(value: string) {
-  return value
-    .replace(/\D/g, "")
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d{1,2})$/, "$1-$2")
-    .slice(0, 14);
-}
-
-function formatPhone(value: string) {
-  return value
-    .replace(/\D/g, "")
-    .replace(/(\d{2})(\d)/, "($1) $2")
-    .replace(/(\d{5})(\d)/, "$1-$2")
-    .slice(0, 15);
-}
-
 export default function Planos() {
-  const { user } = useAuth();
   const { toast } = useToast();
   const search = useSearch();
   const params = new URLSearchParams(search);
 
   const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("abacatepay");
-  const [checkoutTarget, setCheckoutTarget] = useState<CheckoutTarget | null>(null);
-  const [phone, setPhone] = useState("");
-  const [cpf, setCpf] = useState("");
+  const [loadingTier, setLoadingTier] = useState<string | null>(null);
 
   const { data: products, isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/stripe/products"],
@@ -105,17 +74,16 @@ export default function Planos() {
       const res = await apiRequest("POST", "/api/stripe/checkout", { priceId });
       return await res.json();
     },
-    onSuccess: (data) => {
-      if (data.url) window.location.href = data.url;
-    },
+    onSuccess: (data) => { if (data.url) window.location.href = data.url; },
     onError: () => {
+      setLoadingTier(null);
       toast({ title: "Erro", description: "Falha ao iniciar o checkout Stripe.", variant: "destructive" });
     },
   });
 
   const abacateCheckoutMutation = useMutation({
-    mutationFn: async ({ tier, interval, phone, taxId }: { tier: string; interval: string; phone: string; taxId: string }) => {
-      const res = await apiRequest("POST", "/api/abacatepay/checkout", { tier, interval, phone, taxId });
+    mutationFn: async ({ tier, interval }: { tier: string; interval: string }) => {
+      const res = await apiRequest("POST", "/api/abacatepay/checkout", { tier, interval });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Erro no checkout");
       return data;
@@ -124,11 +92,13 @@ export default function Planos() {
       if (data.url) {
         window.location.href = data.url;
       } else {
+        setLoadingTier(null);
         toast({ title: "Erro", description: "Link de checkout não encontrado.", variant: "destructive" });
       }
     },
     onError: (err: any) => {
-      toast({ title: "Erro no checkout", description: err.message || "Falha ao iniciar o checkout via AbacatePay. Verifique sua chave de API.", variant: "destructive" });
+      setLoadingTier(null);
+      toast({ title: "Erro no checkout", description: err.message || "Falha ao iniciar o checkout.", variant: "destructive" });
     },
   });
 
@@ -183,35 +153,6 @@ export default function Planos() {
       </div>
     );
   }
-
-  const handleAbacateClick = (tier: string, productName: string) => {
-    const apPrices = ABACATEPAY_PRICES[tier];
-    if (!apPrices) return;
-    const price = billingInterval === "year" ? apPrices.year : apPrices.month;
-    setCheckoutTarget({ tier, interval: billingInterval === "year" ? "yearly" : "monthly", productName, price });
-    setPhone("");
-    setCpf("");
-  };
-
-  const handleAbacateConfirm = () => {
-    if (!checkoutTarget) return;
-    const rawPhone = phone.replace(/\D/g, "");
-    const rawCpf = cpf.replace(/\D/g, "");
-    if (rawPhone.length < 10) {
-      toast({ title: "Celular inválido", description: "Informe um celular com DDD.", variant: "destructive" });
-      return;
-    }
-    if (rawCpf.length !== 11) {
-      toast({ title: "CPF inválido", description: "Informe um CPF válido com 11 dígitos.", variant: "destructive" });
-      return;
-    }
-    abacateCheckoutMutation.mutate({
-      tier: checkoutTarget.tier,
-      interval: checkoutTarget.interval,
-      phone: rawPhone,
-      taxId: cpf,
-    });
-  };
 
   const isAnyPending = stripeCheckoutMutation.isPending || abacateCheckoutMutation.isPending;
 
@@ -324,6 +265,8 @@ export default function Planos() {
           const apDisplayAmount = billingInterval === "year" && apYearlyAmount ? apYearlyAmount / 12 : apMonthlyAmount;
           const displayAmount = paymentMethod === "abacatepay" && !isFree ? apDisplayAmount : stripeDisplayAmount;
 
+          const isThisLoading = loadingTier === tier && isAnyPending;
+
           return (
             <motion.div key={product.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: idx * 0.05 }}>
@@ -389,16 +332,27 @@ export default function Planos() {
                     </Button>
                   ) : paymentMethod === "abacatepay" ? (
                     <Button variant={isPopular ? "default" : "outline"} className="w-full"
-                      onClick={() => handleAbacateClick(tier, product.name)}
+                      onClick={() => {
+                        setLoadingTier(tier);
+                        abacateCheckoutMutation.mutate({
+                          tier,
+                          interval: billingInterval === "year" ? "yearly" : "monthly",
+                        });
+                      }}
                       disabled={isAnyPending} data-testid={`button-plan-${tier}`}>
-                      <QrCode className="w-4 h-4 mr-2" />
+                      {isThisLoading
+                        ? <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        : <QrCode className="w-4 h-4 mr-2" />}
                       Pagar com PIX / Cartão
                     </Button>
                   ) : (
                     <Button variant={isPopular ? "default" : "outline"} className="w-full"
-                      onClick={() => { if (selectedStripePrice) stripeCheckoutMutation.mutate(selectedStripePrice.id); }}
+                      onClick={() => {
+                        setLoadingTier(tier);
+                        if (selectedStripePrice) stripeCheckoutMutation.mutate(selectedStripePrice.id);
+                      }}
                       disabled={isAnyPending || !selectedStripePrice} data-testid={`button-plan-${tier}`}>
-                      {stripeCheckoutMutation.isPending
+                      {isThisLoading
                         ? <Loader2 className="w-4 h-4 animate-spin mr-2" />
                         : <CreditCard className="w-4 h-4 mr-2" />}
                       Começar teste grátis
@@ -410,68 +364,6 @@ export default function Planos() {
           );
         })}
       </div>
-
-      {/* AbacatePay Checkout Dialog */}
-      <Dialog open={!!checkoutTarget} onOpenChange={(open) => { if (!open) setCheckoutTarget(null); }}>
-        <DialogContent className="sm:max-w-md" data-testid="dialog-abacatepay-checkout">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <QrCode className="w-5 h-5 text-primary" />
-              Checkout — {checkoutTarget?.productName}
-            </DialogTitle>
-            <DialogDescription>
-              {checkoutTarget && (
-                <span>
-                  {formatCurrency(checkoutTarget.price)}/{checkoutTarget.interval === "yearly" ? "ano" : "mês"} via PIX ou cartão
-                </span>
-              )}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="ap-phone">Celular (com DDD) *</Label>
-              <Input
-                id="ap-phone"
-                placeholder="(11) 99999-9999"
-                value={phone}
-                onChange={(e) => setPhone(formatPhone(e.target.value))}
-                data-testid="input-ap-phone"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ap-cpf">CPF *</Label>
-              <Input
-                id="ap-cpf"
-                placeholder="000.000.000-00"
-                value={cpf}
-                onChange={(e) => setCpf(formatCPF(e.target.value))}
-                data-testid="input-ap-cpf"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-lg p-3">
-              <ShieldCheck className="w-4 h-4 text-primary flex-shrink-0" />
-              Seus dados são usados apenas para identificação do pagamento via AbacatePay.
-            </div>
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <Button variant="outline" className="flex-1" onClick={() => setCheckoutTarget(null)}
-              disabled={abacateCheckoutMutation.isPending}>
-              Cancelar
-            </Button>
-            <Button className="flex-1" onClick={handleAbacateConfirm}
-              disabled={abacateCheckoutMutation.isPending} data-testid="button-confirm-checkout">
-              {abacateCheckoutMutation.isPending ? (
-                <><Loader2 className="w-4 h-4 animate-spin mr-2" />Aguarde...</>
-              ) : (
-                <><QrCode className="w-4 h-4 mr-2" />Ir para o Pagamento</>
-              )}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
 
       {!isSubscribed && (
         <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-muted-foreground pt-2">

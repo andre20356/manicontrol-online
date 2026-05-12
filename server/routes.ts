@@ -510,8 +510,6 @@ export async function registerRoutes(
         }
       }
 
-      const { phone, taxId } = req.body as { phone?: string; taxId?: string };
-
       const billingPayload: any = {
         frequency: "ONE_TIME",
         methods: ["PIX"],
@@ -519,12 +517,6 @@ export async function registerRoutes(
         returnUrl: `${host}/planos`,
         completionUrl: `${host}/planos?ap_success=1&tier=${tier}&interval=${interval}`,
         metadata: { userId, tier, interval },
-        customer: {
-          name: `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email || "Cliente",
-          email: user.email || "",
-          cellphone: phone || "",
-          taxId: taxId || "",
-        },
       };
 
       const billing = await (abacate as any).billing.create(billingPayload);

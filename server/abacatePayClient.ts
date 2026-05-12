@@ -1,5 +1,4 @@
-import * as AbacatePayModule from "abacatepay-nodejs-sdk";
-const AbacatePay: (apiKey: string) => any = (AbacatePayModule as any).default ?? AbacatePayModule;
+import AbacatePaySDK from "abacatepay-nodejs-sdk";
 
 const PLANS = {
   pro: {
@@ -22,5 +21,5 @@ export function getPlanInfo(tier: PlanTier, interval: PlanInterval) {
 export function getAbacateClient() {
   const apiKey = process.env.ABACATEPAY_API_KEY;
   if (!apiKey) throw new Error("ABACATEPAY_API_KEY not set");
-  return AbacatePay(apiKey);
+  return AbacatePaySDK(apiKey);
 }
