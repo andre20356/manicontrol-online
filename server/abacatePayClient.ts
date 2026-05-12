@@ -1,4 +1,5 @@
-import AbacatePay from "abacatepay-nodejs-sdk";
+import * as AbacatePayModule from "abacatepay-nodejs-sdk";
+const AbacatePay: (apiKey: string) => any = (AbacatePayModule as any).default ?? AbacatePayModule;
 
 const PLANS = {
   pro: {

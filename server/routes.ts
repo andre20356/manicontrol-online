@@ -510,30 +510,31 @@ export async function registerRoutes(
         }
       }
 
+      const { phone, taxId } = req.body as { phone?: string; taxId?: string };
+
       const billingPayload: any = {
         frequency: "ONE_TIME",
-        methods: ["PIX", "CREDIT_CARD"],
+        methods: ["PIX"],
         products: [{ externalId: plan.externalId, name: plan.name, quantity: 1, price: plan.price }],
         returnUrl: `${host}/planos`,
         completionUrl: `${host}/planos?ap_success=1&tier=${tier}&interval=${interval}`,
         metadata: { userId, tier, interval },
+        customer: {
+          name: `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email || "Cliente",
+          email: user.email || "",
+          cellphone: phone || "",
+          taxId: taxId || "",
+        },
       };
 
-      if (customerId) {
-        billingPayload.customer = { id: customerId };
-      } else if (user.email) {
-        billingPayload.customer = {
-          name: `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email,
-          email: user.email,
-        };
-      }
-
       const billing = await (abacate as any).billing.create(billingPayload);
-      const url = billing?.data?.url || billing?.url;
+      console.log("AbacatePay billing raw response:", JSON.stringify(billing));
+
+      const url = billing?.data?.url || billing?.url || billing?.checkoutUrl;
 
       if (!url) {
-        console.error("AbacatePay billing response:", JSON.stringify(billing));
-        return res.status(500).json({ message: "Nao foi possivel criar o checkout AbacatePay" });
+        console.error("AbacatePay: URL nao encontrada na resposta:", JSON.stringify(billing));
+        return res.status(500).json({ message: "Nao foi possivel criar o checkout AbacatePay", detail: billing?.error || billing });
       }
 
       await db.update(users).set({ abacatepayBillingId: billing?.data?.id }).where(eq(users.id, userId));
