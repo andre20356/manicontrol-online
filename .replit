@@ -53,4 +53,3 @@ integrations = ["javascript_log_in_with_replit:2.0.0", "stripe:2.0.0", "resend:1
 [userenv]
 
 [userenv.shared]
-ABACATEPAY_API_KEY = "abc_prod_cezZQbQd3e0nRku1mUbkxL5s"
