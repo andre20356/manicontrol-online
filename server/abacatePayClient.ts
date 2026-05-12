@@ -1,15 +1,13 @@
-import { createRequire } from "module";
-const require = createRequire(import.meta.url);
-const AbacatePaySDK: (apiKey: string) => any = require("abacatepay-nodejs-sdk").default;
+import { AbacatePay } from "@abacatepay/sdk";
 
 const PLANS = {
   pro: {
-    monthly: { externalId: "MANICONTROL-PRO-MONTHLY", name: "ManiControl Pro — Mensal", price: 4990 },
-    yearly:  { externalId: "MANICONTROL-PRO-ANUAL",   name: "ManiControl Pro — Anual",  price: 29790 },
+    monthly: { id: "MANICONTROL-PRO-MONTHLY", name: "ManiControl Pro — Mensal", price: 4990 },
+    yearly:  { id: "MANICONTROL-PRO-ANUAL",   name: "ManiControl Pro — Anual",  price: 29790 },
   },
   premium: {
-    monthly: { externalId: "MANICONTROL-PREMIUM-MONTHLY", name: "ManiControl Premium — Mensal", price: 9990 },
-    yearly:  { externalId: "MANICONTROL-PREMIUM-ANUAL",   name: "ManiControl Premium — Anual",  price: 79090 },
+    monthly: { id: "MANICONTROL-PREMIUM-MONTHLY", name: "ManiControl Premium — Mensal", price: 9990 },
+    yearly:  { id: "MANICONTROL-PREMIUM-ANUAL",   name: "ManiControl Premium — Anual",  price: 79090 },
   },
 } as const;
 
@@ -21,7 +19,7 @@ export function getPlanInfo(tier: PlanTier, interval: PlanInterval) {
 }
 
 export function getAbacateClient() {
-  const apiKey = process.env.ABACATEPAY_API_KEY;
-  if (!apiKey) throw new Error("ABACATEPAY_API_KEY not set");
-  return AbacatePaySDK(apiKey);
+  const secret = process.env.ABACATEPAY_API_KEY;
+  if (!secret) throw new Error("ABACATEPAY_API_KEY not set");
+  return AbacatePay({ secret });
 }

@@ -491,25 +491,22 @@ export async function registerRoutes(
       const plan = getPlanInfo(tier, interval);
       const host = `${req.protocol}://${req.get("host")}`;
 
-      const billingPayload: any = {
-        methods: ["PIX"],
-        products: [{ externalId: plan.externalId, name: plan.name, quantity: 1, price: plan.price }],
+      const checkout = await abacate.checkouts.create({
+        items: [{ id: plan.id, name: plan.name, quantity: 1, price: plan.price }],
         returnUrl: `${host}/planos`,
         completionUrl: `${host}/planos?ap_success=1&tier=${tier}&interval=${interval}`,
-        metadata: { userId, tier, interval },
-      };
+      } as any);
+      console.log("AbacatePay checkout.create response:", JSON.stringify(checkout));
 
-      const billing = await (abacate as any).billing.createLink(billingPayload);
-      console.log("AbacatePay billing.createLink response:", JSON.stringify(billing));
-
-      const url = billing?.data?.url || billing?.url || billing?.checkoutUrl;
+      const url = (checkout as any)?.url || (checkout as any)?.data?.url || (checkout as any)?.checkoutUrl;
 
       if (!url) {
-        console.error("AbacatePay: URL nao encontrada na resposta:", JSON.stringify(billing));
-        return res.status(500).json({ message: "Nao foi possivel criar o checkout AbacatePay", detail: billing?.error || billing });
+        const errMsg = (checkout as any)?.error || (checkout as any)?.message;
+        console.error("AbacatePay: URL nao encontrada:", JSON.stringify(checkout));
+        return res.status(500).json({ message: errMsg || "Nao foi possivel criar o checkout AbacatePay" });
       }
 
-      await db.update(users).set({ abacatepayBillingId: billing?.data?.id }).where(eq(users.id, userId));
+      await db.update(users).set({ abacatepayBillingId: (checkout as any)?.id }).where(eq(users.id, userId));
 
       res.json({ url });
     } catch (error: any) {
