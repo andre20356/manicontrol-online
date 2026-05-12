@@ -1,0 +1,147 @@
+QUERO UMA REESTRUTURAÇÃO VISUAL COMPLETA DO MANI CONTROL PARA TRANSFORMAR O SISTEMA EM UM SaaS PROFISSIONAL DE GESTÃO DE SALÃO.
+
+OBJETIVO:
+O sistema atualmente está com aparência simples/amadora. Quero uma interface PREMIUM, moderna, elegante e com padrão visual semelhante a softwares SaaS profissionais como:
+- GlossGenius
+- Booksy
+- Fresha
+- Notion
+- Stripe Dashboard
+- Linear
+
+PADRÃO VISUAL:
+- Tema moderno e luxuoso
+- Visual clean e profissional
+- Muito foco em UX/UI
+- Bordas suaves (rounded-xl)
+- Sombras modernas
+- Layout responsivo
+- Componentes organizados
+- Aparência premium
+- Nada com cara de sistema antigo
+- Nada com aparência de “CRUD simples”
+
+PALETA DE CORES:
+- Fundo principal: #0F172A
+- Cards: #111827
+- Bordas: #1F2937
+- Verde destaque: #22C55E
+- Branco: #FFFFFF
+- Cinza texto: #94A3B8
+- Vermelho alerta: #EF4444
+
+TIPOGRAFIA:
+- Fonte: Inter
+- Títulos fortes e modernos
+- Hierarquia visual profissional
+- Melhor espaçamento entre elementos
+
+ESTRUTURA GERAL:
+1. Sidebar moderna fixa:
+   - Logo elegante no topo
+   - Ícones modernos lucide-react
+   - Hover suave
+   - Menu minimalista
+   - Indicador da página ativa
+   - Animações suaves
+
+2. Topbar profissional:
+   - Saudação dinâmica
+   - Campo de busca
+   - Notificações
+   - Avatar do usuário
+   - Nome do salão
+   - Layout premium
+
+3. Dashboard:
+   - Cards modernos com:
+     - faturamento
+     - agendamentos
+     - clientes
+     - serviços
+   - Ícones grandes
+   - Mini gráficos
+   - Efeito hover
+   - Gradientes suaves
+
+4. Gráficos:
+   - Gráficos modernos usando recharts
+   - Área, linha e pizza
+   - Animações suaves
+   - Tooltip premium
+   - Visual estilo Stripe
+
+5. Tela de Agendamentos:
+   - Calendário moderno
+   - Cards bonitos
+   - Status coloridos
+   - Layout profissional
+   - Melhor organização visual
+
+6. Tela de Clientes:
+   - Tabela moderna
+   - Busca instantânea
+   - Avatar inicial
+   - Status visual
+   - Botões modernos
+   - Paginação elegante
+
+7. Tela Financeira:
+   - Visual premium
+   - Fluxo de caixa moderno
+   - Entradas e saídas separadas visualmente
+   - Indicadores de lucro
+   - Gráficos financeiros profissionais
+
+8. Formulários:
+   - Inputs modernos
+   - Focus effects
+   - Labels flutuantes
+   - Melhor UX
+   - Botões modernos
+
+ANIMAÇÕES:
+- Framer Motion
+- Fade-in suave
+- Hover animations
+- Loading skeleton
+- Transições profissionais
+
+RESPONSIVIDADE:
+- Mobile first
+- Tablet
+- Desktop
+- Sidebar recolhível no mobile
+
+COMPONENTES:
+Usar:
+- shadcn/ui
+- tailwindcss
+- lucide-react
+- recharts
+- framer-motion
+
+MELHORIAS IMPORTANTES:
+- Criar sensação de software caro
+- Melhorar espaçamentos
+- Melhorar organização
+- Melhorar contraste
+- Melhorar UX geral
+- Melhorar visual dos cards
+- Melhorar tabelas
+- Melhorar botões
+- Melhorar modal/dialog
+- Melhorar loading states
+- Melhorar empty states
+
+ADICIONAR:
+- Skeleton loading
+- Empty states elegantes
+- Toast notifications modernas
+- Dark mode premium
+- Gradientes suaves
+- Glassmorphism leve
+- Dashboard com aparência viva
+
+RESULTADO FINAL:
+O Mani Control deve parecer um SaaS profissional vendido por assinatura mensal, com aparência moderna, premium e confiável para donos de salão de beleza.
