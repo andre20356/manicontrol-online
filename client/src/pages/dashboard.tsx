@@ -37,24 +37,22 @@ const cardVariants = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.07, duration: 0.35, ease: "easeOut" } }),
 };
 
-function StatCard({ icon: Icon, label, value, accent, iconBg, index }: {
-  icon: any; label: string; value: string; accent: string; iconBg: string; index: number;
+function StatCard({ icon: Icon, label, value, accent, iconBg, sub, index }: {
+  icon: any; label: string; value: string; accent: string; iconBg: string; sub?: string; index: number;
 }) {
   return (
     <motion.div custom={index} variants={cardVariants} initial="hidden" animate="visible">
-      <Card className="p-5 hover:shadow-lg hover:shadow-black/20 transition-all duration-200 hover:-translate-y-0.5 cursor-default border-border/50">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">{label}</p>
-            <p className={`text-2xl font-bold tracking-tight ${accent}`} data-testid={`stat-value-${label.toLowerCase().replace(/\s/g, '-')}`}>{value}</p>
-          </div>
-          <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
-            <Icon className="w-5 h-5" />
+      <Card className="p-5 hover:shadow-xl hover:shadow-black/30 transition-all duration-200 hover:-translate-y-0.5 cursor-default border-border/50">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+            <Icon className="w-4 h-4" />
           </div>
         </div>
-        <div className="flex items-center gap-1 mt-3">
+        <p className={`text-2xl font-bold tracking-tight ${accent}`} data-testid={`stat-value-${label.toLowerCase().replace(/\s/g, '-')}`}>{value}</p>
+        <div className="flex items-center gap-1 mt-2">
           <ArrowUpRight className="w-3 h-3 text-primary" />
-          <span className="text-xs text-primary font-medium">Este mês</span>
+          <span className="text-xs text-primary font-medium">{sub || "Este mês"}</span>
         </div>
       </Card>
     </motion.div>
