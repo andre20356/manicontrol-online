@@ -1,5 +1,4 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, decimal, timestamp, date, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, decimal, timestamp, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -73,12 +72,63 @@ export const expenses = pgTable("expenses", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertClientSchema = createInsertSchema(clients).omit({ id: true, createdAt: true });
-export const insertServiceSchema = createInsertSchema(services).omit({ id: true });
-export const insertProfessionalSchema = createInsertSchema(professionals).omit({ id: true });
-export const insertAppointmentSchema = createInsertSchema(appointments).omit({ id: true, createdAt: true });
-export const insertPaymentSchema = createInsertSchema(payments).omit({ id: true, createdAt: true });
-export const insertExpenseSchema = createInsertSchema(expenses).omit({ id: true, createdAt: true });
+// Use z.object directly to avoid drizzle-zod omit type conflicts
+export const insertClientSchema = z.object({
+  userId: z.string(),
+  name: z.string().min(1),
+  cpf: z.string().optional().nullable(),
+  phone: z.string().optional().nullable(),
+  email: z.string().optional().nullable(),
+  birthday: z.string().optional().nullable(),
+  notes: z.string().optional().nullable(),
+  photoUrl: z.string().optional().nullable(),
+});
+
+export const insertServiceSchema = z.object({
+  userId: z.string(),
+  name: z.string().min(1),
+  category: z.string().min(1),
+  duration: z.number().int().positive(),
+  price: z.string(),
+});
+
+export const insertProfessionalSchema = z.object({
+  userId: z.string(),
+  name: z.string().min(1),
+  phone: z.string().optional().nullable(),
+  email: z.string().optional().nullable(),
+  commissionPercent: z.string().default("30"),
+});
+
+export const insertAppointmentSchema = z.object({
+  userId: z.string(),
+  clientId: z.number().int(),
+  serviceId: z.number().int(),
+  professionalId: z.number().int(),
+  date: z.string(),
+  time: z.string(),
+  status: z.string().default("pending"),
+  notes: z.string().optional().nullable(),
+});
+
+export const insertPaymentSchema = z.object({
+  userId: z.string(),
+  appointmentId: z.number().int().optional().nullable(),
+  clientId: z.number().int().optional().nullable(),
+  professionalId: z.number().int().optional().nullable(),
+  amount: z.string(),
+  method: z.string(),
+  date: z.string(),
+  description: z.string().optional().nullable(),
+});
+
+export const insertExpenseSchema = z.object({
+  userId: z.string(),
+  description: z.string().min(1),
+  amount: z.string(),
+  category: z.string().min(1),
+  date: z.string(),
+});
 
 export type InsertClient = z.infer<typeof insertClientSchema>;
 export type InsertService = z.infer<typeof insertServiceSchema>;

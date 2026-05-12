@@ -1,4 +1,5 @@
 import { Switch, Route } from "wouter";
+import { useState } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -8,8 +9,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bell, Scissors } from "lucide-react";
+import { Bell, Menu, Scissors, X } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { motion, AnimatePresence } from "framer-motion";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -48,6 +50,8 @@ function AuthenticatedRouter() {
 
 function AuthenticatedLayout() {
   const { user } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const initials = user
     ? `${(user.firstName || "")[0] || ""}${(user.lastName || "")[0] || ""}`.toUpperCase() || "U"
     : "U";
@@ -55,16 +59,73 @@ function AuthenticatedLayout() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
-      <AppSidebar />
+      {/* Desktop sidebar */}
+      <div className="hidden md:flex flex-shrink-0">
+        <AppSidebar onNavigate={() => {}} />
+      </div>
+
+      {/* Mobile drawer overlay */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              key="backdrop"
+              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileOpen(false)}
+            />
+            {/* Drawer */}
+            <motion.div
+              key="drawer"
+              className="fixed inset-y-0 left-0 z-50 w-72 md:hidden"
+              initial={{ x: -288 }}
+              animate={{ x: 0 }}
+              exit={{ x: -288 }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            >
+              <AppSidebar onNavigate={() => setMobileOpen(false)} />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Main content */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         {/* Topbar */}
-        <header className="flex items-center justify-between gap-4 px-6 py-3 border-b border-border bg-background/80 backdrop-blur-xl sticky top-0 z-40 flex-shrink-0">
-          <div>
-            <p className="text-sm text-muted-foreground">{getGreeting()},</p>
-            <h2 className="text-base font-semibold text-foreground leading-tight" data-testid="text-topbar-greeting">{firstName} 👋</h2>
+        <header className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-border bg-background/90 backdrop-blur-xl sticky top-0 z-40 flex-shrink-0">
+          <div className="flex items-center gap-3">
+            {/* Hamburger - mobile only */}
+            <button
+              className="md:hidden w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              onClick={() => setMobileOpen(true)}
+              data-testid="button-mobile-menu"
+              aria-label="Abrir menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            {/* Logo mark - mobile only */}
+            <div className="md:hidden flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
+                <Scissors className="w-3.5 h-3.5 text-primary-foreground" />
+              </div>
+              <span className="text-sm font-bold tracking-tight">ManiControl</span>
+            </div>
+            {/* Desktop greeting */}
+            <div className="hidden md:block">
+              <p className="text-xs text-muted-foreground leading-none">{getGreeting()},</p>
+              <h2 className="text-sm font-semibold text-foreground leading-tight mt-0.5" data-testid="text-topbar-greeting">{firstName} 👋</h2>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors relative" data-testid="button-notifications">
+
+          <div className="flex items-center gap-1.5">
+            <button
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors relative"
+              data-testid="button-notifications"
+              aria-label="Notificações"
+            >
               <Bell className="w-4 h-4" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span>
             </button>
@@ -74,6 +135,7 @@ function AuthenticatedLayout() {
             </Avatar>
           </div>
         </header>
+
         <main className="flex-1 overflow-y-auto">
           <AuthenticatedRouter />
         </main>

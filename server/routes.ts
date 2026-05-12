@@ -125,7 +125,7 @@ export async function registerRoutes(
     const parsed = validate(insertProfessionalSchema, { ...req.body, userId: getUserId(req) });
     if (!parsed.success) return res.status(400).json({ message: parsed.error });
     try {
-      const data = await storage.createProfessional(parsed.data);
+      const data = await storage.createProfessional({ ...parsed.data, commissionPercent: parsed.data.commissionPercent ?? "30" });
       res.status(201).json(data);
     } catch (error) {
       res.status(400).json({ message: "Failed to create professional" });
@@ -156,7 +156,7 @@ export async function registerRoutes(
     const parsed = validate(insertAppointmentSchema, { ...req.body, userId: getUserId(req) });
     if (!parsed.success) return res.status(400).json({ message: parsed.error });
     try {
-      const data = await storage.createAppointment(parsed.data);
+      const data = await storage.createAppointment({ ...parsed.data, status: parsed.data.status ?? "pending" });
       res.status(201).json(data);
     } catch (error) {
       res.status(400).json({ message: "Failed to create appointment" });
@@ -376,7 +376,7 @@ export async function registerRoutes(
       }
 
       const tierMap = new Map<string, any>();
-      for (const product of productsMap.values()) {
+      for (const product of Array.from(productsMap.values())) {
         const meta = typeof product.metadata === 'string' ? JSON.parse(product.metadata) : product.metadata;
         const tier = meta?.tier;
         if (tier) {

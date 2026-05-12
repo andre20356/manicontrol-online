@@ -15,7 +15,11 @@ const menuItems = [
   { title: "Planos", url: "/planos", icon: Crown },
 ];
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  onNavigate?: () => void;
+}
+
+export function AppSidebar({ onNavigate }: AppSidebarProps) {
   const [location] = useLocation();
   const { user, logout } = useAuth();
 
@@ -28,7 +32,7 @@ export function AppSidebar() {
   return (
     <aside className="w-64 flex-shrink-0 flex flex-col h-screen bg-sidebar border-r border-sidebar-border">
       {/* Logo */}
-      <div className="p-5 border-b border-sidebar-border">
+      <div className="p-5 border-b border-sidebar-border flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center flex-shrink-0 shadow-lg shadow-primary/30">
             <Scissors className="w-5 h-5 text-primary-foreground" />
@@ -48,7 +52,7 @@ export function AppSidebar() {
             const isActive = location === item.url;
             return (
               <li key={item.title}>
-                <Link href={item.url}>
+                <Link href={item.url} onClick={onNavigate}>
                   <div
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group ${
                       isActive
@@ -80,7 +84,7 @@ export function AppSidebar() {
       </nav>
 
       {/* User Footer */}
-      <div className="p-3 border-t border-sidebar-border">
+      <div className="p-3 border-t border-sidebar-border flex-shrink-0">
         <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-sidebar-accent transition-colors">
           <Avatar className="w-9 h-9 flex-shrink-0">
             <AvatarFallback className="text-xs bg-primary/20 text-primary font-semibold">{initials}</AvatarFallback>
