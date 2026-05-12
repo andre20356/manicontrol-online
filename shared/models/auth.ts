@@ -22,6 +22,11 @@ export const users = pgTable("users", {
   stripeSubscriptionId: varchar("stripe_subscription_id"),
   passwordResetToken: text("password_reset_token"),
   passwordResetExpires: timestamp("password_reset_expires"),
+  abacatepayCustomerId: varchar("abacatepay_customer_id"),
+  abacatepayBillingId: varchar("abacatepay_billing_id"),
+  abacatepaySubscriptionStatus: varchar("abacatepay_subscription_status"),
+  abacatepaySubscriptionTier: varchar("abacatepay_subscription_tier"),
+  abacatepaySubscriptionInterval: varchar("abacatepay_subscription_interval"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

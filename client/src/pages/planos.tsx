@@ -6,9 +6,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Check, Crown, Sparkles, Star, ExternalLink, Loader2 } from "lucide-react";
+import { Check, Crown, Sparkles, Star, ExternalLink, Loader2, CreditCard, QrCode } from "lucide-react";
 import { useState } from "react";
 import { useSearch } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface Price {
   id: string;
@@ -25,6 +26,12 @@ interface Product {
   prices: Price[];
 }
 
+interface AbacatepaySubscription {
+  status: string | null;
+  tier: string | null;
+  interval: string | null;
+}
+
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -38,12 +45,20 @@ const tierIcons: Record<string, typeof Sparkles> = {
   premium: Crown,
 };
 
+const ABACATEPAY_PRICES: Record<string, Record<string, number>> = {
+  pro: { month: 4990, year: 29790 },
+  premium: { month: 9990, year: 79090 },
+};
+
+type PaymentMethod = "stripe" | "abacatepay";
+
 export default function Planos() {
   const { user } = useAuth();
   const { toast } = useToast();
   const search = useSearch();
   const params = new URLSearchParams(search);
   const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("abacatepay");
 
   const { data: products, isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/stripe/products"],
@@ -53,18 +68,34 @@ export default function Planos() {
     queryKey: ["/api/stripe/subscription"],
   });
 
-  const checkoutMutation = useMutation({
+  const { data: apSubData, isLoading: apSubLoading } = useQuery<AbacatepaySubscription>({
+    queryKey: ["/api/abacatepay/subscription"],
+  });
+
+  const stripeCheckoutMutation = useMutation({
     mutationFn: async (priceId: string) => {
       const res = await apiRequest("POST", "/api/stripe/checkout", { priceId });
       return await res.json();
     },
     onSuccess: (data) => {
-      if (data.url) {
-        window.location.href = data.url;
-      }
+      if (data.url) window.location.href = data.url;
     },
     onError: () => {
       toast({ title: "Erro", description: "Falha ao iniciar o checkout. Tente novamente.", variant: "destructive" });
+    },
+  });
+
+  const abacateCheckoutMutation = useMutation({
+    mutationFn: async ({ tier, interval }: { tier: string; interval: string }) => {
+      const res = await apiRequest("POST", "/api/abacatepay/checkout", { tier, interval });
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      if (data.url) window.location.href = data.url;
+      else toast({ title: "Erro", description: "URL de checkout não encontrada.", variant: "destructive" });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao iniciar o checkout via AbacatePay.", variant: "destructive" });
     },
   });
 
@@ -74,14 +105,23 @@ export default function Planos() {
       return await res.json();
     },
     onSuccess: (data) => {
-      if (data.url) {
-        window.location.href = data.url;
-      }
+      if (data.url) window.location.href = data.url;
     },
     onError: () => {
       toast({ title: "Erro", description: "Falha ao abrir o portal. Tente novamente.", variant: "destructive" });
     },
   });
+
+  if (params.get("ap_success") === "1") {
+    const tier = params.get("tier");
+    const interval = params.get("interval");
+    toast({
+      title: "Pagamento confirmado!",
+      description: `Plano ${tier === "pro" ? "Profissional" : "Premium"} ${interval === "yearly" ? "anual" : "mensal"} ativado via AbacatePay.`,
+    });
+    queryClient.invalidateQueries({ queryKey: ["/api/abacatepay/subscription"] });
+    window.history.replaceState({}, "", "/planos");
+  }
 
   if (params.get("success") === "true") {
     toast({ title: "Assinatura ativada!", description: "Seu plano foi ativado com sucesso. Aproveite 30 dias gratis!" });
@@ -93,8 +133,10 @@ export default function Planos() {
     window.history.replaceState({}, "", "/planos");
   }
 
-  const subscription = subscriptionData?.subscription;
-  const isSubscribed = subscription && subscription.status !== "canceled";
+  const stripeSubscription = subscriptionData?.subscription;
+  const isStripeSubscribed = stripeSubscription && stripeSubscription.status !== "canceled";
+  const isApSubscribed = apSubData?.status === "active";
+  const isSubscribed = isStripeSubscribed || isApSubscribed;
 
   const sortedProducts = products
     ? [...products].sort((a, b) => {
@@ -104,7 +146,7 @@ export default function Planos() {
       })
     : [];
 
-  if (productsLoading || subLoading) {
+  if (productsLoading || subLoading || apSubLoading) {
     return (
       <div className="p-6 space-y-6">
         <div className="text-center space-y-2">
@@ -112,13 +154,13 @@ export default function Planos() {
           <Skeleton className="h-4 w-96 mx-auto" />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-96" />
-          ))}
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-96" />)}
         </div>
       </div>
     );
   }
+
+  const isAnyPending = stripeCheckoutMutation.isPending || abacateCheckoutMutation.isPending;
 
   return (
     <div className="p-6 space-y-8 max-w-5xl mx-auto">
@@ -131,6 +173,7 @@ export default function Planos() {
         </p>
       </div>
 
+      {/* Billing interval toggle */}
       {sortedProducts.length > 0 && sortedProducts.some(p => p.prices.length > 1) && (
         <div className="flex items-center justify-center gap-2">
           <Button
@@ -153,28 +196,95 @@ export default function Planos() {
         </div>
       )}
 
-      {isSubscribed && (
-        <Card className="p-4 text-center space-y-3">
-          <p className="text-sm text-muted-foreground">
-            Voce possui uma assinatura ativa.
-            {subscription.status === "trialing" && " (Periodo de teste)"}
-          </p>
-          <Button
-            variant="outline"
-            onClick={() => portalMutation.mutate()}
-            disabled={portalMutation.isPending}
-            data-testid="button-manage-subscription"
-          >
-            {portalMutation.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <ExternalLink className="w-4 h-4" />
+      {/* Payment method selector */}
+      {!isSubscribed && (
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-sm text-muted-foreground font-medium">Forma de pagamento</p>
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted border border-border/50">
+            <button
+              onClick={() => setPaymentMethod("abacatepay")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                paymentMethod === "abacatepay"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+              data-testid="button-payment-abacatepay"
+            >
+              <QrCode className="w-4 h-4" />
+              PIX / Cartão
+              <Badge className="bg-primary/15 text-primary border-0 text-[10px] px-1.5 py-0 font-semibold">
+                Recomendado
+              </Badge>
+            </button>
+            <button
+              onClick={() => setPaymentMethod("stripe")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                paymentMethod === "stripe"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+              data-testid="button-payment-stripe"
+            >
+              <CreditCard className="w-4 h-4" />
+              Cartão Internacional
+            </button>
+          </div>
+
+          <AnimatePresence mode="wait">
+            {paymentMethod === "abacatepay" && (
+              <motion.p
+                key="ap-desc"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="text-xs text-muted-foreground"
+              >
+                Pague via PIX ou cartão de crédito brasileiro — processado pela AbacatePay
+              </motion.p>
             )}
-            <span className="ml-2">Gerenciar Assinatura</span>
-          </Button>
+            {paymentMethod === "stripe" && (
+              <motion.p
+                key="stripe-desc"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                className="text-xs text-muted-foreground"
+              >
+                Cartão de crédito internacional — processado pela Stripe com 30 dias grátis
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Active subscription status */}
+      {isSubscribed && (
+        <Card className="p-4 text-center space-y-3 border-primary/30 bg-primary/5">
+          <div className="flex items-center justify-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            <p className="text-sm font-medium">
+              {isApSubscribed
+                ? `Plano ${apSubData.tier === "pro" ? "Profissional" : "Premium"} ativo via AbacatePay`
+                : "Assinatura ativa via Stripe"}
+              {stripeSubscription?.status === "trialing" && " (Período de teste)"}
+            </p>
+          </div>
+          {isStripeSubscribed && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => portalMutation.mutate()}
+              disabled={portalMutation.isPending}
+              data-testid="button-manage-subscription"
+            >
+              {portalMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <ExternalLink className="w-4 h-4" />}
+              <span className="ml-2">Gerenciar Assinatura Stripe</span>
+            </Button>
+          )}
         </Card>
       )}
 
+      {/* Plan cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {sortedProducts.map((product) => {
           const tier = product.metadata?.tier || "free";
@@ -183,131 +293,178 @@ export default function Planos() {
             ? JSON.parse(product.metadata.features)
             : [];
           const Icon = tierIcons[tier] || Sparkles;
-
-          const monthlyPrice = product.prices.find(
-            (p) => p.recurring?.interval === "month"
-          );
-          const yearlyPrice = product.prices.find(
-            (p) => p.recurring?.interval === "year"
-          );
-
-          const selectedPrice = billingInterval === "year" && yearlyPrice ? yearlyPrice : monthlyPrice;
           const isFree = tier === "free";
-          const displayAmount = selectedPrice
+
+          // Stripe prices
+          const monthlyPrice = product.prices.find(p => p.recurring?.interval === "month");
+          const yearlyPrice = product.prices.find(p => p.recurring?.interval === "year");
+          const selectedStripePrice = billingInterval === "year" && yearlyPrice ? yearlyPrice : monthlyPrice;
+          const stripeDisplayAmount = selectedStripePrice
             ? billingInterval === "year" && yearlyPrice
               ? yearlyPrice.unitAmount / 12
-              : selectedPrice.unitAmount
+              : selectedStripePrice.unitAmount
             : 0;
 
+          // AbacatePay prices
+          const apMonthlyAmount = ABACATEPAY_PRICES[tier]?.month;
+          const apYearlyAmount = ABACATEPAY_PRICES[tier]?.year;
+          const apDisplayAmount = billingInterval === "year" && apYearlyAmount
+            ? apYearlyAmount / 12
+            : apMonthlyAmount;
+
+          const displayAmount = paymentMethod === "abacatepay" && !isFree ? apDisplayAmount : stripeDisplayAmount;
+          const showYearlyNote = !isFree && billingInterval === "year";
+
           return (
-            <Card
+            <motion.div
               key={product.id}
-              className={`p-6 flex flex-col relative ${isPopular ? "border-primary border-2" : ""}`}
-              data-testid={`card-plan-${tier}`}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
             >
-              {isPopular && (
-                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  Mais Popular
-                </Badge>
-              )}
-
-              <div className="space-y-4 flex-1">
-                <div className="flex items-center gap-2">
-                  <div className={`w-10 h-10 rounded-md flex items-center justify-center ${
-                    isPopular ? "bg-primary text-primary-foreground" : "bg-muted"
-                  }`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-lg" data-testid={`text-plan-name-${tier}`}>
-                      {product.name}
-                    </h3>
-                  </div>
-                </div>
-
-                <p className="text-sm text-muted-foreground">{product.description}</p>
-
-                <div className="pt-2">
-                  {isFree ? (
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold">Gratis</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold">
-                        {formatCurrency(displayAmount)}
-                      </span>
-                      <span className="text-sm text-muted-foreground">/mes</span>
-                    </div>
-                  )}
-                  {!isFree && billingInterval === "year" && yearlyPrice && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Cobrado {formatCurrency(yearlyPrice.unitAmount)}/ano
-                    </p>
-                  )}
-                  {!isFree && (
-                    <p className="text-xs text-primary mt-1 font-medium">
-                      30 dias gratis
-                    </p>
-                  )}
-                </div>
-
-                <ul className="space-y-2 pt-2">
-                  {features.map((feature, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm">
-                      <Check className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="pt-6">
-                {isFree ? (
-                  <Button variant="outline" className="w-full" disabled data-testid={`button-plan-${tier}`}>
-                    Plano Atual
-                  </Button>
-                ) : isSubscribed ? (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => portalMutation.mutate()}
-                    disabled={portalMutation.isPending}
-                    data-testid={`button-plan-${tier}`}
-                  >
-                    Gerenciar
-                  </Button>
-                ) : (
-                  <Button
-                    variant={isPopular ? "default" : "outline"}
-                    className="w-full"
-                    onClick={() => {
-                      if (selectedPrice) {
-                        checkoutMutation.mutate(selectedPrice.id);
-                      }
-                    }}
-                    disabled={checkoutMutation.isPending || !selectedPrice}
-                    data-testid={`button-plan-${tier}`}
-                  >
-                    {checkoutMutation.isPending ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      "Comecar teste gratis"
-                    )}
-                  </Button>
+              <Card
+                className={`p-6 flex flex-col h-full relative ${isPopular ? "border-primary border-2" : ""}`}
+                data-testid={`card-plan-${tier}`}
+              >
+                {isPopular && (
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap">
+                    Mais Popular
+                  </Badge>
                 )}
-              </div>
-            </Card>
+
+                <div className="space-y-4 flex-1">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-10 h-10 rounded-md flex items-center justify-center ${
+                      isPopular ? "bg-primary text-primary-foreground" : "bg-muted"
+                    }`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-lg" data-testid={`text-plan-name-${tier}`}>
+                        {product.name}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-muted-foreground">{product.description}</p>
+
+                  <div className="pt-2 min-h-[3.5rem]">
+                    {isFree ? (
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-3xl font-bold">Gratis</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-3xl font-bold">
+                            {displayAmount ? formatCurrency(displayAmount) : "—"}
+                          </span>
+                          <span className="text-sm text-muted-foreground">/mes</span>
+                        </div>
+                        {showYearlyNote && (
+                          <p className="text-xs text-primary mt-1 font-medium">
+                            {paymentMethod === "abacatepay"
+                              ? `${formatCurrency(apYearlyAmount!)}/ano cobrado via AbacatePay`
+                              : `${formatCurrency(yearlyPrice?.unitAmount || 0)}/ano cobrado via Stripe`}
+                          </p>
+                        )}
+                        {!isFree && paymentMethod === "stripe" && billingInterval === "month" && (
+                          <p className="text-xs text-primary mt-1 font-medium">30 dias gratis</p>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  <ul className="space-y-2 pt-2">
+                    {features.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <Check className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="pt-6">
+                  {isFree ? (
+                    <Button variant="outline" className="w-full" disabled data-testid={`button-plan-${tier}`}>
+                      Plano Atual
+                    </Button>
+                  ) : isSubscribed ? (
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => isStripeSubscribed && portalMutation.mutate()}
+                      disabled={portalMutation.isPending}
+                      data-testid={`button-plan-${tier}`}
+                    >
+                      Gerenciar
+                    </Button>
+                  ) : paymentMethod === "abacatepay" ? (
+                    <Button
+                      variant={isPopular ? "default" : "outline"}
+                      className="w-full"
+                      onClick={() => abacateCheckoutMutation.mutate({
+                        tier,
+                        interval: billingInterval === "year" ? "yearly" : "monthly",
+                      })}
+                      disabled={isAnyPending}
+                      data-testid={`button-plan-${tier}`}
+                    >
+                      {abacateCheckoutMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      ) : (
+                        <QrCode className="w-4 h-4 mr-2" />
+                      )}
+                      Pagar com PIX / Cartão
+                    </Button>
+                  ) : (
+                    <Button
+                      variant={isPopular ? "default" : "outline"}
+                      className="w-full"
+                      onClick={() => {
+                        if (selectedStripePrice) stripeCheckoutMutation.mutate(selectedStripePrice.id);
+                      }}
+                      disabled={isAnyPending || !selectedStripePrice}
+                      data-testid={`button-plan-${tier}`}
+                    >
+                      {stripeCheckoutMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      ) : (
+                        <CreditCard className="w-4 h-4 mr-2" />
+                      )}
+                      Comecar teste gratis
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            </motion.div>
           );
         })}
       </div>
 
       {sortedProducts.length === 0 && !productsLoading && (
         <Card className="p-8 text-center">
-          <p className="text-muted-foreground">
-            Os planos estarao disponiveis em breve.
-          </p>
+          <p className="text-muted-foreground">Os planos estarao disponiveis em breve.</p>
         </Card>
+      )}
+
+      {/* Trust footer */}
+      {!isSubscribed && (
+        <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground pt-2">
+          <span className="flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-primary" />
+            Dados seguros e criptografados
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-primary" />
+            Cancele quando quiser
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-primary" />
+            Suporte em português
+          </span>
+        </div>
       )}
     </div>
   );

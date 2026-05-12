@@ -8,6 +8,7 @@ import {
   insertAppointmentSchema, insertPaymentSchema, insertExpenseSchema,
 } from "@shared/schema";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
+import { getAbacateClient, getPlanInfo, type PlanTier, type PlanInterval } from "./abacatePayClient";
 import { users } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
@@ -471,6 +472,126 @@ export async function registerRoutes(
   });
 
   // === End Stripe Routes ===
+
+  // === AbacatePay Routes ===
+
+  app.post("/api/abacatepay/checkout", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { tier, interval } = req.body as { tier: PlanTier; interval: PlanInterval };
+
+      if (!tier || !interval || !["pro", "premium"].includes(tier) || !["monthly", "yearly"].includes(interval)) {
+        return res.status(400).json({ message: "tier e interval sao obrigatorios (pro/premium, monthly/yearly)" });
+      }
+
+      const [user] = await db.select().from(users).where(eq(users.id, userId));
+      if (!user) return res.status(404).json({ message: "Usuario nao encontrado" });
+
+      const abacate = getAbacateClient();
+      const plan = getPlanInfo(tier, interval);
+      const host = `${req.protocol}://${req.get("host")}`;
+
+      let customerId: string | undefined;
+
+      if (user.abacatepayCustomerId) {
+        customerId = user.abacatepayCustomerId;
+      } else if (user.email) {
+        try {
+          const customerRes = await (abacate as any).customers.create({
+            name: `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email,
+            email: user.email,
+          });
+          customerId = customerRes?.data?.id;
+          if (customerId) {
+            await db.update(users).set({ abacatepayCustomerId: customerId }).where(eq(users.id, userId));
+          }
+        } catch {
+          // proceed without customer id
+        }
+      }
+
+      const billingPayload: any = {
+        frequency: "ONE_TIME",
+        methods: ["PIX", "CREDIT_CARD"],
+        products: [{ externalId: plan.externalId, name: plan.name, quantity: 1, price: plan.price }],
+        returnUrl: `${host}/planos`,
+        completionUrl: `${host}/planos?ap_success=1&tier=${tier}&interval=${interval}`,
+        metadata: { userId, tier, interval },
+      };
+
+      if (customerId) {
+        billingPayload.customer = { id: customerId };
+      } else if (user.email) {
+        billingPayload.customer = {
+          name: `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email,
+          email: user.email,
+        };
+      }
+
+      const billing = await (abacate as any).billing.create(billingPayload);
+      const url = billing?.data?.url || billing?.url;
+
+      if (!url) {
+        console.error("AbacatePay billing response:", JSON.stringify(billing));
+        return res.status(500).json({ message: "Nao foi possivel criar o checkout AbacatePay" });
+      }
+
+      await db.update(users).set({ abacatepayBillingId: billing?.data?.id }).where(eq(users.id, userId));
+
+      res.json({ url });
+    } catch (error: any) {
+      console.error("AbacatePay checkout error:", error?.message || error);
+      res.status(500).json({ message: "Erro ao criar checkout AbacatePay" });
+    }
+  });
+
+  app.get("/api/abacatepay/subscription", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const [user] = await db.select().from(users).where(eq(users.id, userId));
+      if (!user) return res.status(404).json({ message: "Usuario nao encontrado" });
+
+      res.json({
+        status: user.abacatepaySubscriptionStatus || null,
+        tier: user.abacatepaySubscriptionTier || null,
+        interval: user.abacatepaySubscriptionInterval || null,
+      });
+    } catch (error) {
+      console.error("AbacatePay subscription fetch error:", error);
+      res.status(500).json({ message: "Erro ao buscar assinatura" });
+    }
+  });
+
+  app.post("/api/abacatepay/webhook", async (req, res) => {
+    try {
+      const event = req.body;
+      console.log("AbacatePay webhook event:", event?.event || event?.type, JSON.stringify(event).slice(0, 300));
+
+      const eventType: string = event?.event || event?.type || "";
+      const metadata = event?.data?.metadata || event?.metadata || {};
+      const userId: string | undefined = metadata?.userId;
+
+      if (userId && (eventType === "billing.paid" || eventType === "BILLING_PAID" || eventType.toLowerCase().includes("paid") || eventType.toLowerCase().includes("completed"))) {
+        const tier = metadata?.tier || "pro";
+        const interval = metadata?.interval || "monthly";
+
+        await db.update(users).set({
+          abacatepaySubscriptionStatus: "active",
+          abacatepaySubscriptionTier: tier,
+          abacatepaySubscriptionInterval: interval,
+        }).where(eq(users.id, userId));
+
+        console.log(`AbacatePay: activated ${tier}/${interval} for user ${userId}`);
+      }
+
+      res.json({ received: true });
+    } catch (error) {
+      console.error("AbacatePay webhook error:", error);
+      res.status(500).json({ message: "Webhook error" });
+    }
+  });
+
+  // === End AbacatePay Routes ===
 
   app.post("/api/public/booking/:userId", async (req, res) => {
     try {
