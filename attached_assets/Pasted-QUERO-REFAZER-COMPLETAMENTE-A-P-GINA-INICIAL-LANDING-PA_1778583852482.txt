@@ -1,0 +1,238 @@
+QUERO REFAZER COMPLETAMENTE A PÁGINA INICIAL (LANDING PAGE) DO MANI CONTROL PARA QUE ELA TENHA APARÊNCIA DE UM SaaS PROFISSIONAL DE AGENDAMENTO PARA SALÕES DE BELEZA.
+
+OBJETIVO:
+A landing page atual está simples e sem identidade premium. Quero transformar ela em uma página moderna, elegante e altamente profissional, parecida com SaaS famosos.
+
+REFERÊNCIAS VISUAIS:
+- Fresha
+- GlossGenius
+- Booksy
+- Stripe
+- Linear
+- Calendly
+- Shopify
+
+ESTILO VISUAL:
+- Minimalista
+- Premium
+- Luxuoso
+- Moderno
+- Clean
+- Alta conversão
+- Visual tecnológico
+- Aparência de startup milionária
+
+STACK:
+- React
+- TailwindCSS
+- Framer Motion
+- shadcn/ui
+- lucide-react
+
+PALETA DE CORES:
+- Fundo principal: #0F172A
+- Fundo secundário: #111827
+- Verde destaque: #22C55E
+- Branco: #FFFFFF
+- Cinza suave: #94A3B8
+- Bordas: #1F2937
+
+TIPOGRAFIA:
+- Fonte Inter
+- Títulos grandes e fortes
+- Muito espaço em branco
+- Hierarquia visual premium
+
+ESTRUTURA DA LANDING PAGE:
+
+==================================
+1. HEADER PROFISSIONAL
+==================================
+
+Criar um header fixo moderno contendo:
+- Logo elegante Mani Control
+- Menu:
+  - Recursos
+  - Planos
+  - Benefícios
+  - Login
+- Botão CTA:
+  “Começar Agora”
+- Fundo transparente com blur
+- Hover animations
+- Design minimalista
+
+==================================
+2. HERO SECTION PREMIUM
+==================================
+
+Criar uma hero section extremamente profissional.
+
+Lado esquerdo:
+- Headline forte:
+  “O sistema completo para gestão de salões modernos.”
+- Subheadline:
+  “Agendamentos, clientes, financeiro e automações em um único lugar.”
+- Botões:
+  - Teste grátis
+  - Ver demonstração
+
+Lado direito:
+- Mockup moderno do dashboard
+- Mostrar:
+  - calendário
+  - agendamentos
+  - gráficos
+  - clientes
+- Efeito flutuante
+- Glassmorphism leve
+- Sombras premium
+
+Adicionar:
+- Background gradient
+- Glow effects suaves
+- Motion animations
+- Elementos flutuantes
+
+==================================
+3. SEÇÃO DE BENEFÍCIOS
+==================================
+
+Criar cards premium mostrando:
+
+- Agendamentos inteligentes
+- Gestão financeira
+- Controle de clientes
+- Relatórios avançados
+- WhatsApp integrado
+- Gestão da equipe
+
+Cada card deve ter:
+- Ícone lucide-react
+- Hover animation
+- Borda moderna
+- Fundo elegante
+- Pequena descrição
+
+==================================
+4. SEÇÃO “COMO FUNCIONA”
+==================================
+
+Criar fluxo visual em 3 passos:
+
+1. Cadastre seu salão
+2. Organize seus agendamentos
+3. Cresça seu negócio
+
+Visual moderno com:
+- Linha conectando passos
+- Ícones
+- Cards elegantes
+- Motion effects
+
+==================================
+5. SEÇÃO DASHBOARD PREVIEW
+==================================
+
+Mostrar screenshots/mockups do sistema:
+- Dashboard
+- Agenda
+- Financeiro
+- Clientes
+
+Visual:
+- Cards flutuantes
+- Layout moderno
+- Animações suaves
+- Aparência real de SaaS
+
+==================================
+6. SEÇÃO DE PLANOS
+==================================
+
+Criar pricing moderno:
+
+Plano Starter
+Plano Pro
+Plano Premium
+
+Cada card deve conter:
+- preço
+- recursos
+- destaque visual
+- botão CTA
+
+Plano Pro deve ficar destacado visualmente.
+
+==================================
+7. PROVA SOCIAL
+==================================
+
+Adicionar:
+- avaliações
+- depoimentos
+- estrelas
+- números:
+  “+500 salões usando”
+
+Visual moderno e confiável.
+
+==================================
+8. CTA FINAL
+==================================
+
+Criar uma seção final forte:
+“Transforme seu salão em um negócio profissional.”
+
+Botão:
+“Começar Gratuitamente”
+
+Adicionar fundo premium com gradientes.
+
+==================================
+9. FOOTER PREMIUM
+==================================
+
+Adicionar:
+- logo
+- links
+- redes sociais
+- copyright
+- termos
+- política
+
+Visual minimalista.
+
+==================================
+EFEITOS E UX
+==================================
+
+Adicionar:
+- Framer Motion
+- Scroll animations
+- Hover animations
+- Fade-in suave
+- Transições premium
+- Skeleton loading
+- Responsividade completa
+
+==================================
+IMPORTANTE
+==================================
+
+A landing page NÃO pode parecer:
+- sistema simples
+- template barato
+- painel administrativo comum
+
+Ela PRECISA parecer:
+- startup SaaS profissional
+- software premium
+- produto moderno de tecnologia
+- empresa milionária
+
+==================================
+RESULTADO FINAL
+==================================
+
+Quero uma landing page extremamente moderna, elegante e profissional, com aparência de SaaS premium focado em gestão de salão e agendamentos.
