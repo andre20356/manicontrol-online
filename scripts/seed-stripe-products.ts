@@ -46,9 +46,9 @@ async function seedProducts() {
       order: '2',
       popular: 'true',
       features: JSON.stringify([
-        'Clientes ilimitados',
-        'Agendamentos ilimitados',
-        'Ate 5 profissionais',
+        'Ate 30 clientes',
+        'Ate 30 agendamentos/mes',
+        'Ate 30 profissionais',
         'Relatorios financeiros',
         'Controle de despesas',
         'Integracao WhatsApp',
