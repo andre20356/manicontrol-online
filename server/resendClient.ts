@@ -1,8 +1,16 @@
 import { Resend } from 'resend';
 
-let connectionSettings: any;
+async function getCredentials(): Promise<{ apiKey: string; fromEmail: string }> {
+  // ── Modo VPS / Produção fora do Replit ──────────────────────
+  // Quando RESEND_API_KEY está disponível, usa diretamente.
+  if (process.env.RESEND_API_KEY) {
+    return {
+      apiKey: process.env.RESEND_API_KEY,
+      fromEmail: process.env.RESEND_FROM_EMAIL || 'noreply@manicontrol.online',
+    };
+  }
 
-async function getCredentials() {
+  // ── Modo Replit (conector gerenciado pela plataforma) ────────
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY
     ? 'repl ' + process.env.REPL_IDENTITY
@@ -10,11 +18,13 @@ async function getCredentials() {
       ? 'depl ' + process.env.WEB_REPL_RENEWAL
       : null;
 
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+  if (!hostname || !xReplitToken) {
+    throw new Error(
+      'Resend não configurado: defina RESEND_API_KEY no .env ou configure o conector Resend no Replit.'
+    );
   }
 
-  connectionSettings = await fetch(
+  const connectionSettings = await fetch(
     'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=resend',
     {
       headers: {
@@ -22,15 +32,15 @@ async function getCredentials() {
         'X_REPLIT_TOKEN': xReplitToken,
       },
     }
-  ).then(res => res.json()).then(data => data.items?.[0]);
+  ).then(res => res.json()).then((data: any) => data.items?.[0]);
 
-  if (!connectionSettings || !connectionSettings.settings.api_key) {
-    throw new Error('Resend not connected');
+  if (!connectionSettings?.settings?.api_key) {
+    throw new Error('Resend não conectado no Replit');
   }
 
   return {
     apiKey: connectionSettings.settings.api_key,
-    fromEmail: connectionSettings.settings.from_email,
+    fromEmail: connectionSettings.settings.from_email || 'noreply@manicontrol.online',
   };
 }
 
