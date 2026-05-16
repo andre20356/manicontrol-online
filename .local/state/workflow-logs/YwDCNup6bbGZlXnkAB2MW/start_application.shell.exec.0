@@ -1,0 +1,41 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K4:19:57 AM [express] serving on port 5000
+Browserslist: browsers data (caniuse-lite) is 7 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+4:20:02 AM [express] GET /api/auth/user 304 in 20ms :: {"id":"03d402f9-d1c4-4ad1-b80f-b9e1b509f399","email":"teste.tste@gmail.com","firstName":"andre","lastName":"george","profileImageUrl":null,"stripeCustomerId":null,"stripeSubscriptionId":null,"abacatepayCustomerId":null,"abacatepayBillingId":"bill_D6gmqKJbKbrmNu1jxY4eFNX2","abacatepaySubscriptionStatus":null,"abacatepaySubscriptionTier":null,"abacatepaySubscriptionInterval":null,"createdAt":"2026-05-15T21:51:24.248Z","updatedAt":"2026-05-16T03:52:35.523Z"}
+4:20:02 AM [express] GET /api/auth/user 401 in 1ms :: {"message":"Unauthorized"}
+4:20:02 AM [express] GET /api/dashboard 304 in 27ms :: {"todayAppointments":0,"todayRevenue":"0.00","monthRevenue":"0.00","totalClients":0,"upcomingAppointments":[],"weeklyRevenue":[{"day":"Dom","revenue":0},{"day":"Seg","revenue":0},{"day":"Ter","revenue":0},{"day":"Qua","revenue":0},{"day":"Qui","revenue":0},{"day":"Sex","revenue":0},{"day":"Sab","revenue":0}],"topProfessionals":[]}
+4:20:42 AM [express] GET /api/auth/user 304 in 22ms :: {"id":"03d402f9-d1c4-4ad1-b80f-b9e1b509f399","email":"teste.tste@gmail.com","firstName":"andre","lastName":"george","profileImageUrl":null,"stripeCustomerId":null,"stripeSubscriptionId":null,"abacatepayCustomerId":null,"abacatepayBillingId":"bill_D6gmqKJbKbrmNu1jxY4eFNX2","abacatepaySubscriptionStatus":null,"abacatepaySubscriptionTier":null,"abacatepaySubscriptionInterval":null,"createdAt":"2026-05-15T21:51:24.248Z","updatedAt":"2026-05-16T03:52:35.523Z"}
+4:20:42 AM [express] GET /api/dashboard 304 in 31ms :: {"todayAppointments":0,"todayRevenue":"0.00","monthRevenue":"0.00","totalClients":0,"upcomingAppointments":[],"weeklyRevenue":[{"day":"Dom","revenue":0},{"day":"Seg","revenue":0},{"day":"Ter","revenue":0},{"day":"Qua","revenue":0},{"day":"Qui","revenue":0},{"day":"Sex","revenue":0},{"day":"Sab","revenue":0}],"topProfessionals":[]}
+4:21:05 AM [express] GET /api/auth/user 304 in 15ms :: {"id":"03d402f9-d1c4-4ad1-b80f-b9e1b509f399","email":"teste.tste@gmail.com","firstName":"andre","lastName":"george","profileImageUrl":null,"stripeCustomerId":null,"stripeSubscriptionId":null,"abacatepayCustomerId":null,"abacatepayBillingId":"bill_D6gmqKJbKbrmNu1jxY4eFNX2","abacatepaySubscriptionStatus":null,"abacatepaySubscriptionTier":null,"abacatepaySubscriptionInterval":null,"createdAt":"2026-05-15T21:51:24.248Z","updatedAt":"2026-05-16T03:52:35.523Z"}
+4:21:06 AM [express] GET /api/dashboard 304 in 19ms :: {"todayAppointments":0,"todayRevenue":"0.00","monthRevenue":"0.00","totalClients":0,"upcomingAppointments":[],"weeklyRevenue":[{"day":"Dom","revenue":0},{"day":"Seg","revenue":0},{"day":"Ter","revenue":0},{"day":"Qua","revenue":0},{"day":"Qui","revenue":0},{"day":"Sex","revenue":0},{"day":"Sab","revenue":0}],"topProfessionals":[]}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m4:22:24 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/components/app-sidebar.tsx, /src/index.css[22m

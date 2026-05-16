@@ -1,0 +1,26 @@
+Task #1: Push código para GitHub (manicontrol-online)
+
+Objetivo: enviar o código do ManiControl para o novo repositório
+https://github.com/andre20356/manicontrol-online
+
+Resultado: tarefa não pôde ser concluída automaticamente.
+O ambiente Replit (gitsafe sandbox) bloqueia todas as operações git
+destrutivas — incluindo `git remote`, `git push` e edição de `.git/config` —
+tanto no agente principal quanto em task agents.
+
+Os dois repositórios antigos foram deletados com sucesso via API GitHub:
+- andre20356/System-ManiContr (HTTP 204 — deletado)
+- andre20356/web-manicontrol-gestao-de-saloes (HTTP 204 — deletado)
+
+O novo repositório foi criado com sucesso via API GitHub:
+- andre20356/manicontrol-online (HTTP 201 — criado)
+
+O usuário precisará fazer o push manualmente na sua máquina local com:
+  git clone <replit-export> manicontrol-online
+  cd manicontrol-online
+  git remote set-url origin https://github.com/andre20356/manicontrol-online.git
+  git push -u origin main
+
+Ou via GitHub CLI / export do Replit.
+
+Desvio: push não realizado — bloqueio de segurança do sandbox Replit.
