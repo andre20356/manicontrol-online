@@ -55,10 +55,9 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
           <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
             <Scissors className="w-3.5 h-3.5 text-primary-foreground" />
           </div>
-          <div className="flex items-baseline">
-            <span className="text-foreground font-semibold text-[14.5px] tracking-tight">Mani</span>
-            <span className="text-primary font-semibold text-[14.5px] tracking-tight">Control</span>
-          </div>
+          <span className="whitespace-nowrap text-[14.5px] font-semibold tracking-tight">
+            <span className="text-foreground">Mani</span><span className="text-primary">Control</span>
+          </span>
         </div>
       </div>
 
