@@ -79,14 +79,6 @@ AbacatePay routes (subscription billing only):
 - Produtos criados no AbacatePay: prod_murUkxENZYhehbHXs2ZJR5GU (Pro Mensal), prod_eRHHmJqnsNTmPwLmejdYqTGr (Pro Anual), prod_yCsGafCeAhtdBDkDmeyy4XRJ (Premium Mensal), prod_udBLqP3q5LkYFCRLBBme3mSK (Premium Anual)
 - Chave API produção configurada com scopes completos (CHECKOUT, SUBSCRIPTION, CUSTOMER)
 
-Stripe routes:
-- GET /api/stripe/publishable-key (public)
-- GET /api/stripe/products (public)
-- GET /api/stripe/subscription (authenticated)
-- POST /api/stripe/checkout (authenticated)
-- POST /api/stripe/portal (authenticated)
-- POST /api/stripe/webhook (Stripe webhook, raw body)
-
 Auth routes (public):
 - POST /api/auth/register (email, password, firstName, lastName)
 - POST /api/auth/login (email, password)
