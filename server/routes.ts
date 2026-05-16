@@ -492,7 +492,7 @@ export async function registerRoutes(
       const host = `${req.protocol}://${req.get("host")}`;
 
       const checkout = await abacate.checkouts.create({
-        items: [{ id: plan.id, name: plan.name, quantity: 1, price: plan.price }],
+        items: [{ id: plan.abacatePayId, quantity: 1 }],
         returnUrl: `${host}/planos`,
         completionUrl: `${host}/planos?ap_success=1&tier=${tier}&interval=${interval}`,
       } as any);

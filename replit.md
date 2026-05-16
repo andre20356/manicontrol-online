@@ -76,7 +76,8 @@ AbacatePay routes (subscription billing only):
 - Webhook ID (AbacatePay): webh_prod_CCmKGsHrKCzsbWCPX0LXnscm
 - Eventos configurados: checkout.completed, subscription.completed, subscription.renewed, subscription.cancelled
 - SDK: @abacatepay/sdk (v2 API — https://api.abacatepay.com/v2/)
-- PENDENTE: Criar nova chave API com permissões CHECKOUT:CREATE, SUBSCRIPTION:CREATE, CUSTOMER:CREATE
+- Produtos criados no AbacatePay: prod_murUkxENZYhehbHXs2ZJR5GU (Pro Mensal), prod_eRHHmJqnsNTmPwLmejdYqTGr (Pro Anual), prod_yCsGafCeAhtdBDkDmeyy4XRJ (Premium Mensal), prod_udBLqP3q5LkYFCRLBBme3mSK (Premium Anual)
+- Chave API produção configurada com scopes completos (CHECKOUT, SUBSCRIPTION, CUSTOMER)
 
 Stripe routes:
 - GET /api/stripe/publishable-key (public)
