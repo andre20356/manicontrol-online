@@ -92,10 +92,7 @@ function AuthenticatedLayout() {
       {/* Main content */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         {/* Topbar */}
-        <header
-          className="flex items-center gap-3 px-5 py-3 border-b border-white/[0.05] sticky top-0 z-40 flex-shrink-0"
-          style={{ background: "rgba(11,17,32,0.85)", backdropFilter: "blur(12px)" }}
-        >
+        <header className="flex items-center gap-3 px-5 py-3 border-b border-border/50 sticky top-0 z-40 flex-shrink-0 bg-background/80 backdrop-blur-xl">
           {/* Mobile hamburger */}
           <button
             className="md:hidden w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.05] transition-colors"

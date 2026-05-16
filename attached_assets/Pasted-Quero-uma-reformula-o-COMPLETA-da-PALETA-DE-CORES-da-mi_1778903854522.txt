@@ -1,0 +1,227 @@
+Quero uma reformulação COMPLETA da PALETA DE CORES da minha SaaS “ManiControl”.
+
+Atualmente as cores estão com aparência AMADORA.
+O verde está muito neon.
+O fundo está pesado.
+Os contrastes estão errados.
+Os componentes não passam sensação premium.
+
+Quero uma identidade visual PROFISSIONAL no nível de:
+- Stripe
+- Linear
+- Notion
+- Vercel
+- Raycast
+- GlossGenius
+- Apple Dashboard
+
+==================================================================
+OBJETIVO
+==================================================================
+
+Transformar a interface em algo:
+- sofisticado
+- premium
+- elegante
+- moderno
+- tecnológico
+- minimalista
+- refinado
+
+A aparência deve transmitir:
+- software caro
+- startup milionária
+- confiança
+- organização
+- UX moderna de 2026
+
+==================================================================
+PROBLEMAS ATUAIS
+==================================================================
+
+REMOVER:
+- verde neon exagerado
+- contraste forte demais
+- azul muito saturado
+- aparência “template grátis”
+- visual de painel Bootstrap
+- cores muito vibrantes
+- sombras pesadas
+- glow exagerado
+
+O sistema atualmente parece:
+- amador
+- muito colorido
+- sem hierarquia visual
+- pouco refinado
+
+==================================================================
+NOVA IDENTIDADE VISUAL
+==================================================================
+
+Criar uma paleta SOFISTICADA e CLEAN.
+
+ESTILO:
+- dark premium
+- fintech moderna
+- glassmorphism leve
+- minimalismo elegante
+- tons frios refinados
+
+==================================================================
+PALETA NOVA
+==================================================================
+
+BACKGROUND PRINCIPAL:
+#0F172A
+
+SIDEBAR:
+gradiente suave:
+from-[#0B1220]
+to-[#111827]
+
+CARDS:
+#111827
+com borda:
+rgba(255,255,255,0.04)
+
+TEXTOS:
+Primário:
+#F8FAFC
+
+Secundário:
+#94A3B8
+
+Muted:
+#64748B
+
+VERDE PRINCIPAL:
+#22C55E
+
+VERDE HOVER:
+#16A34A
+
+VERDE SUAVE:
+rgba(34,197,94,0.10)
+
+BORDAS:
+rgba(255,255,255,0.06)
+
+HOVER:
+rgba(255,255,255,0.03)
+
+==================================================================
+VISUAL DOS COMPONENTES
+==================================================================
+
+SIDEBAR:
+- mais escura
+- elegante
+- menos saturada
+- glow extremamente suave
+- item ativo sofisticado
+- hover discreto
+
+CARDS:
+- fundo sólido premium
+- sombra leve
+- profundidade moderna
+- sem bordas fortes
+- efeito premium
+
+BOTÕES:
+- minimalistas
+- elegantes
+- verdes sofisticados
+- hover suave
+- transição refinada
+
+INPUTS:
+- dark glass
+- borda sutil
+- foco elegante
+- placeholder sofisticado
+
+GRÁFICOS:
+- linhas suaves
+- gradientes discretos
+- verde menos vibrante
+- visual financeiro premium
+
+==================================================================
+TIPOGRAFIA
+==================================================================
+
+Usar:
+font-family: Inter
+
+Hierarquia:
+- títulos fortes
+- subtítulos suaves
+- textos secundários discretos
+
+==================================================================
+ANIMAÇÕES
+==================================================================
+
+Adicionar:
+- transições suaves
+- hover refinado
+- microinterações
+- fade elegante
+- motion discreto
+
+NÃO exagerar.
+
+==================================================================
+IMPORTANTE
+==================================================================
+
+Quero que o sistema fique com aparência:
+- premium
+- clean
+- refinada
+- moderna
+- SaaS milionária
+
+NÃO quero:
+- visual gamer
+- neon exagerado
+- brilho forte
+- cores berrantes
+- aparência infantil
+
+==================================================================
+REFERÊNCIAS VISUAIS
+==================================================================
+
+Inspirar em:
+- Stripe Dashboard
+- Linear
+- Vercel
+- Notion
+- Supabase
+- Clerk
+- Raycast
+
+==================================================================
+EXECUTE
+==================================================================
+
+Refatore:
+- cores globais
+- tailwind.config
+- variáveis CSS
+- sidebar
+- cards
+- botões
+- gráficos
+- inputs
+- modais
+- tabelas
+- hover
+- sombras
+- bordas
+- estados ativos
+
+Padronize TODA a aplicação usando essa nova identidade visual premium.

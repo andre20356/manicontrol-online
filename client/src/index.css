@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 /* ============================================
-   LIGHT MODE - Premium clean aesthetic
+   LIGHT MODE — clean, professional
    ============================================ */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  --elevate-2: rgba(0,0,0, .06);
 
   --background: 220 20% 97%;
   --foreground: 222 47% 11%;
@@ -19,17 +19,17 @@
   --card-foreground: 222 47% 11%;
   --card-border: 215 20% 92%;
   --sidebar: 222 47% 11%;
-  --sidebar-foreground: 215 16% 75%;
-  --sidebar-border: 215 28% 17%;
-  --sidebar-primary: 142 71% 45%;
+  --sidebar-foreground: 215 16% 65%;
+  --sidebar-border: 215 20% 17%;
+  --sidebar-primary: 142 63% 42%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 215 28% 17%;
+  --sidebar-accent: 215 20% 17%;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-ring: 142 71% 45%;
+  --sidebar-ring: 142 63% 42%;
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;
   --popover-border: 215 20% 88%;
-  --primary: 142 71% 45%;
+  --primary: 142 63% 42%;
   --primary-foreground: 0 0% 100%;
   --secondary: 215 20% 93%;
   --secondary-foreground: 222 47% 20%;
@@ -37,27 +37,27 @@
   --muted-foreground: 215 16% 47%;
   --accent: 215 20% 92%;
   --accent-foreground: 222 47% 11%;
-  --destructive: 0 84% 60%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
   --input: 215 20% 80%;
-  --ring: 142 71% 45%;
-  --chart-1: 142 71% 45%;
-  --chart-2: 199 89% 48%;
-  --chart-3: 280 65% 60%;
-  --chart-4: 30 90% 55%;
-  --chart-5: 0 84% 60%;
+  --ring: 142 63% 42%;
+  --chart-1: 142 63% 42%;
+  --chart-2: 199 80% 48%;
+  --chart-3: 262 60% 58%;
+  --chart-4: 30 80% 52%;
+  --chart-5: 0 72% 51%;
   --font-sans: 'Inter', 'Open Sans', sans-serif;
   --font-serif: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', Menlo, monospace;
   --radius: .75rem;
   --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.04);
   --shadow-xs: 0px 1px 3px 0px rgba(0,0,0,0.06);
-  --shadow-sm: 0px 1px 3px 0px rgba(0,0,0,0.06), 0px 1px 2px -1px rgba(0,0,0,0.06);
-  --shadow: 0px 2px 4px 0px rgba(0,0,0,0.06), 0px 1px 2px -1px rgba(0,0,0,0.06);
-  --shadow-md: 0px 4px 6px -1px rgba(0,0,0,0.08), 0px 2px 4px -2px rgba(0,0,0,0.05);
-  --shadow-lg: 0px 10px 15px -3px rgba(0,0,0,0.08), 0px 4px 6px -4px rgba(0,0,0,0.05);
-  --shadow-xl: 0px 20px 25px -5px rgba(0,0,0,0.08), 0px 8px 10px -6px rgba(0,0,0,0.05);
-  --shadow-2xl: 0px 25px 50px -12px rgba(0,0,0,0.12);
+  --shadow-sm: 0px 1px 3px 0px rgba(0,0,0,0.06), 0px 1px 2px -1px rgba(0,0,0,0.04);
+  --shadow: 0px 2px 4px 0px rgba(0,0,0,0.06), 0px 1px 2px -1px rgba(0,0,0,0.04);
+  --shadow-md: 0px 4px 6px -1px rgba(0,0,0,0.07), 0px 2px 4px -2px rgba(0,0,0,0.04);
+  --shadow-lg: 0px 10px 15px -3px rgba(0,0,0,0.07), 0px 4px 6px -4px rgba(0,0,0,0.04);
+  --shadow-xl: 0px 20px 25px -5px rgba(0,0,0,0.07), 0px 8px 10px -6px rgba(0,0,0,0.04);
+  --shadow-2xl: 0px 25px 50px -12px rgba(0,0,0,0.10);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -78,58 +78,77 @@
 }
 
 /* ============================================
-   DARK MODE - Premium dark SaaS aesthetic
+   DARK MODE — Stripe / Linear / Vercel level
+   Background:  #0F172A  →  HSL 222 47% 11%
+   Card:        #111827  →  HSL 222 39% 11%
+   Sidebar:     #0B1220  →  HSL 222 47%  9%
+   Text:        #F8FAFC / #94A3B8 / #64748B
+   Green:       #22C55E  (142 63% 45%)
    ============================================ */
 .dark {
-  --button-outline: rgba(255,255,255, .08);
-  --badge-outline: rgba(255,255,255, .05);
-  --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255,255,255, .03);
-  --elevate-2: rgba(255,255,255, .07);
+  --button-outline: rgba(255,255,255, .06);
+  --badge-outline: rgba(255,255,255, .04);
+  --opaque-button-border-intensity: 7;
+  --elevate-1: rgba(255,255,255, .025);
+  --elevate-2: rgba(255,255,255, .05);
 
-  --background: 222 47% 7%;
-  --foreground: 215 16% 92%;
-  --border: 215 28% 17%;
-  --card: 221 39% 10%;
-  --card-foreground: 215 16% 92%;
-  --card-border: 215 28% 14%;
-  --sidebar: 222 47% 8%;
-  --sidebar-foreground: 215 16% 65%;
-  --sidebar-border: 215 28% 14%;
-  --sidebar-primary: 142 71% 45%;
+  /* Core surfaces */
+  --background: 222 47% 11%;      /* #0F172A */
+  --foreground: 210 40% 98%;      /* #F8FAFC */
+  --border: 215 20% 16%;          /* rgba(255,255,255,0.06) visual equiv */
+  --card: 222 39% 11%;            /* #111827 */
+  --card-foreground: 210 40% 98%;
+  --card-border: 215 20% 14%;     /* rgba(255,255,255,0.04) visual equiv */
+
+  /* Sidebar */
+  --sidebar: 222 47% 9%;          /* #0B1220 */
+  --sidebar-foreground: 215 20% 64%;   /* #94A3B8 */
+  --sidebar-border: 215 20% 13%;
+  --sidebar-primary: 142 63% 45%;      /* #22C55E */
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 215 28% 14%;
-  --sidebar-accent-foreground: 215 16% 92%;
-  --sidebar-ring: 142 71% 45%;
-  --popover: 221 39% 11%;
-  --popover-foreground: 215 16% 92%;
-  --popover-border: 215 28% 17%;
-  --primary: 142 71% 45%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 215 28% 16%;
-  --secondary-foreground: 215 16% 92%;
-  --muted: 215 28% 14%;
-  --muted-foreground: 215 16% 55%;
-  --accent: 215 28% 14%;
-  --accent-foreground: 215 16% 92%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --input: 215 28% 22%;
-  --ring: 142 71% 45%;
-  --chart-1: 142 71% 50%;
-  --chart-2: 199 89% 55%;
-  --chart-3: 280 65% 65%;
-  --chart-4: 30 90% 60%;
-  --chart-5: 0 84% 65%;
+  --sidebar-accent: 215 20% 14%;
+  --sidebar-accent-foreground: 210 40% 98%;
+  --sidebar-ring: 142 63% 45%;
 
-  --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.40);
-  --shadow-xs: 0px 1px 3px 0px rgba(0,0,0,0.50);
-  --shadow-sm: 0px 1px 3px 0px rgba(0,0,0,0.50), 0px 1px 2px -1px rgba(0,0,0,0.50);
-  --shadow: 0px 2px 4px 0px rgba(0,0,0,0.50), 0px 1px 2px -1px rgba(0,0,0,0.50);
-  --shadow-md: 0px 4px 6px -1px rgba(0,0,0,0.55), 0px 2px 4px -2px rgba(0,0,0,0.40);
-  --shadow-lg: 0px 10px 15px -3px rgba(0,0,0,0.60), 0px 4px 6px -4px rgba(0,0,0,0.40);
-  --shadow-xl: 0px 20px 25px -5px rgba(0,0,0,0.65), 0px 8px 10px -6px rgba(0,0,0,0.40);
-  --shadow-2xl: 0px 25px 50px -12px rgba(0,0,0,0.80);
+  /* Popover / dialog */
+  --popover: 222 39% 12%;
+  --popover-foreground: 210 40% 98%;
+  --popover-border: 215 20% 16%;
+
+  /* Brand */
+  --primary: 142 63% 45%;         /* #22C55E */
+  --primary-foreground: 0 0% 100%;
+
+  /* Neutral surfaces */
+  --secondary: 215 20% 15%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 215 20% 14%;
+  --muted-foreground: 215 16% 47%;     /* #64748B */
+  --accent: 215 20% 14%;
+  --accent-foreground: 210 40% 98%;
+
+  /* Semantic */
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 215 20% 18%;
+  --ring: 142 63% 45%;
+
+  /* Charts — cooler, less saturated */
+  --chart-1: 142 63% 45%;
+  --chart-2: 199 72% 50%;
+  --chart-3: 262 55% 58%;
+  --chart-4: 30 72% 52%;
+  --chart-5: 0 72% 51%;
+
+  /* Shadows — refined, not heavy */
+  --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.35);
+  --shadow-xs:  0px 1px 3px 0px rgba(0,0,0,0.40);
+  --shadow-sm:  0px 1px 3px 0px rgba(0,0,0,0.40), 0px 1px 2px -1px rgba(0,0,0,0.35);
+  --shadow:     0px 2px 4px 0px rgba(0,0,0,0.40), 0px 1px 2px -1px rgba(0,0,0,0.35);
+  --shadow-md:  0px 4px 6px -1px rgba(0,0,0,0.45), 0px 2px 4px -2px rgba(0,0,0,0.30);
+  --shadow-lg:  0px 10px 15px -3px rgba(0,0,0,0.50), 0px 4px 6px -4px rgba(0,0,0,0.30);
+  --shadow-xl:  0px 20px 25px -5px rgba(0,0,0,0.55), 0px 8px 10px -6px rgba(0,0,0,0.30);
+  --shadow-2xl: 0px 25px 50px -12px rgba(0,0,0,0.70);
 
   --sidebar-primary-border: hsl(var(--sidebar-primary));
   --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
@@ -227,27 +246,23 @@
     inset: -1px;
   }
 
-  /* Premium glow utilities */
-  .glow-green {
-    box-shadow: 0 0 20px rgba(34, 197, 94, 0.15);
-  }
-
-  .glow-green-sm {
-    box-shadow: 0 0 10px rgba(34, 197, 94, 0.10);
+  /* Subtle green accent utilities — no heavy glow */
+  .accent-green-subtle {
+    color: hsl(var(--primary));
+    background: rgba(34, 197, 94, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.14);
   }
 
   /* Gradient text */
   .gradient-text {
-    background: linear-gradient(135deg, #22C55E, #16A34A);
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(142 63% 36%));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
-  /* Gradient border card */
-  .card-gradient-border {
-    background: linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box,
-                linear-gradient(135deg, hsl(var(--primary) / 0.3), transparent) border-box;
-    border: 1px solid transparent;
+  /* Card subtle border */
+  .card-subtle {
+    border: 1px solid rgba(255, 255, 255, 0.04);
   }
 }
