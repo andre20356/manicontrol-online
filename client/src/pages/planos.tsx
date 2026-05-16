@@ -23,13 +23,13 @@ const PLANS = [
   {
     tier: "free",
     name: "Gratuito",
-    description: "Plano básico para começar. Ideal para profissionais autônomos.",
+    description: "Plano básico para começar. Ideal para quem está começando.",
     icon: Sparkles,
     monthly: 0,
     yearly: 0,
     features: [
-      "Até 30 clientes",
-      "Até 50 agendamentos/mês",
+      "Até 5 clientes",
+      "Até 10 agendamentos/mês",
       "1 profissional",
       "Link de agendamento online",
     ],
@@ -47,7 +47,7 @@ const PLANS = [
     features: [
       "Até 30 clientes",
       "Até 30 agendamentos/mês",
-      "Até 30 profissionais",
+      "Até 5 profissionais",
       "Relatórios financeiros",
       "Controle de despesas",
       "Integração WhatsApp",
