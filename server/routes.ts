@@ -487,26 +487,31 @@ export async function registerRoutes(
       const [user] = await db.select().from(users).where(eq(users.id, userId));
       if (!user) return res.status(404).json({ message: "Usuario nao encontrado" });
 
-      const abacate = getAbacateClient();
       const plan = getPlanInfo(tier, interval);
       const host = `${req.protocol}://${req.get("host")}`;
+      const secret = process.env.ABACATEPAY_API_KEY;
+      if (!secret) throw new Error("ABACATEPAY_API_KEY not set");
 
-      const checkout = await abacate.checkouts.create({
-        items: [{ id: plan.abacatePayId, quantity: 1 }],
-        returnUrl: `${host}/planos`,
-        completionUrl: `${host}/planos?ap_success=1&tier=${tier}&interval=${interval}`,
-      } as any);
-      console.log("AbacatePay checkout.create response:", JSON.stringify(checkout));
+      const apRes = await fetch("https://api.abacatepay.com/v2/checkouts/create", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${secret}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: [{ id: plan.abacatePayId, quantity: 1 }],
+          returnUrl: `${host}/planos`,
+          completionUrl: `${host}/planos?ap_success=1&tier=${tier}&interval=${interval}`,
+        }),
+      });
+      const checkout = await apRes.json() as any;
+      console.log("AbacatePay checkout response:", JSON.stringify(checkout).substring(0, 300));
 
-      const url = (checkout as any)?.url || (checkout as any)?.data?.url || (checkout as any)?.checkoutUrl;
+      const url = checkout?.data?.url || checkout?.url;
 
       if (!url) {
-        const errMsg = (checkout as any)?.error || (checkout as any)?.message;
         console.error("AbacatePay: URL nao encontrada:", JSON.stringify(checkout));
-        return res.status(500).json({ message: errMsg || "Nao foi possivel criar o checkout AbacatePay" });
+        return res.status(500).json({ message: checkout?.error || "Nao foi possivel criar o checkout AbacatePay" });
       }
 
-      await db.update(users).set({ abacatepayBillingId: (checkout as any)?.id }).where(eq(users.id, userId));
+      await db.update(users).set({ abacatepayBillingId: checkout?.data?.id || checkout?.id }).where(eq(users.id, userId));
 
       res.json({ url });
     } catch (error: any) {
