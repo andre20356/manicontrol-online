@@ -371,11 +371,8 @@ export default function Appointments() {
   };
 
   const shareBookingLink = () => {
-    if (navigator.share) {
-      navigator.share({ title: "Agende seu horário", text: "Faça seu agendamento online:", url: bookingLink });
-    } else {
-      copyBookingLink();
-    }
+    const msg = encodeURIComponent(`Agende seu horário comigo! 💅\n${bookingLink}`);
+    window.open(`https://wa.me/?text=${msg}`, "_blank");
   };
 
   const { data: appointments, isLoading } = useQuery<AppointmentWithNames[]>({ queryKey: ["/api/appointments"] });
