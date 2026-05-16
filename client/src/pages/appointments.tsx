@@ -11,7 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Calendar, Clock, User, Sparkles, ChevronLeft, ChevronRight, Check, X, CheckCircle2, MessageCircle, Send, Share2, Copy, Link2 } from "lucide-react";
+import { Plus, Calendar, Clock, User, Sparkles, ChevronLeft, ChevronRight, Check, X, CheckCircle2, MessageCircle, Send, Copy, Link2 } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { format, addDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, parseISO, isSameDay, addWeeks, subWeeks, addMonths, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -406,7 +407,7 @@ export default function Appointments() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" className="rounded-xl" onClick={shareBookingLink} data-testid="button-share-booking">
-            <Share2 className="w-4 h-4 mr-2" /> Compartilhar link
+            <SiWhatsapp className="w-4 h-4 mr-2" /> Compartilhar link
           </Button>
           <Button variant="ghost" size="icon" className="rounded-xl" onClick={copyBookingLink} data-testid="button-copy-booking" title="Copiar link">
             <Copy className="w-4 h-4" />
