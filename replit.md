@@ -73,6 +73,10 @@ AbacatePay routes (subscription billing only):
 - GET /api/abacatepay/subscription (authenticated) — status da assinatura
 - POST /api/abacatepay/webhook (public) — webhook de confirmação de pagamento
 - Webhook URL produção: https://manicontrol.online/api/abacatepay/webhook
+- Webhook ID (AbacatePay): webh_prod_CCmKGsHrKCzsbWCPX0LXnscm
+- Eventos configurados: checkout.completed, subscription.completed, subscription.renewed, subscription.cancelled
+- SDK: @abacatepay/sdk (v2 API — https://api.abacatepay.com/v2/)
+- PENDENTE: Criar nova chave API com permissões CHECKOUT:CREATE, SUBSCRIPTION:CREATE, CUSTOMER:CREATE
 
 Stripe routes:
 - GET /api/stripe/publishable-key (public)
