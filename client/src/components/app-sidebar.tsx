@@ -1,18 +1,32 @@
-import { LayoutDashboard, Users, Sparkles, UserCheck, Calendar, DollarSign, Receipt, LogOut, Crown, Scissors } from "lucide-react";
+import { LayoutDashboard, Users, Sparkles, UserCheck, Calendar, DollarSign, Receipt, LogOut, Crown, Scissors, BarChart2, Settings } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { motion } from "framer-motion";
 
-const menuItems = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Agendamentos", url: "/appointments", icon: Calendar },
-  { title: "Clientes", url: "/clients", icon: Users },
-  { title: "Serviços", url: "/services", icon: Sparkles },
-  { title: "Profissionais", url: "/professionals", icon: UserCheck },
-  { title: "Financeiro", url: "/finances", icon: DollarSign },
-  { title: "Despesas", url: "/expenses", icon: Receipt },
-  { title: "Planos", url: "/planos", icon: Crown },
+const navGroups = [
+  {
+    label: "PRINCIPAL",
+    items: [
+      { title: "Dashboard", url: "/", icon: LayoutDashboard },
+      { title: "Agenda", url: "/appointments", icon: Calendar },
+      { title: "Clientes", url: "/clients", icon: Users },
+    ],
+  },
+  {
+    label: "GESTÃO",
+    items: [
+      { title: "Serviços", url: "/services", icon: Sparkles },
+      { title: "Profissionais", url: "/professionals", icon: UserCheck },
+      { title: "Financeiro", url: "/finances", icon: DollarSign },
+      { title: "Despesas", url: "/expenses", icon: Receipt },
+    ],
+  },
+  {
+    label: "CONTA",
+    items: [
+      { title: "Assinatura", url: "/planos", icon: Crown },
+    ],
+  },
 ];
 
 interface AppSidebarProps {
@@ -29,77 +43,107 @@ export function AppSidebar({ onNavigate }: AppSidebarProps) {
 
   const fullName = user ? `${user.firstName || ""} ${user.lastName || ""}`.trim() || "Usuário" : "Usuário";
 
+  const planLabel = user?.abacatepaySubscriptionTier
+    ? user.abacatepaySubscriptionTier.charAt(0).toUpperCase() + user.abacatepaySubscriptionTier.slice(1)
+    : "Gratuito";
+
   return (
-    <aside className="w-64 flex-shrink-0 flex flex-col h-screen bg-sidebar border-r border-sidebar-border">
+    <aside className="w-[220px] flex-shrink-0 flex flex-col h-screen border-r border-white/[0.06] bg-sidebar">
       {/* Logo */}
-      <div className="p-5 border-b border-sidebar-border flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center flex-shrink-0 shadow-lg shadow-primary/30">
-            <Scissors className="w-5 h-5 text-primary-foreground" />
+      <div className="px-5 py-5 border-b border-white/[0.05] flex-shrink-0">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-primary to-green-700 flex items-center justify-center flex-shrink-0"
+            style={{ boxShadow: "0 0 16px rgba(34,197,94,0.35)" }}>
+            <Scissors className="w-4 h-4 text-white" />
           </div>
-          <div>
-            <span className="text-white font-bold text-base tracking-tight">ManiControl</span>
-            <p className="text-xs text-sidebar-foreground/60">Gestão de Salão</p>
+          <div className="flex items-baseline gap-0">
+            <span className="text-white font-bold text-[15px] tracking-tight">Mani</span>
+            <span className="text-primary font-bold text-[15px] tracking-tight">Control</span>
           </div>
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-3 overflow-y-auto">
-        <p className="text-xs font-semibold text-sidebar-foreground/40 uppercase tracking-widest mb-3 px-2">Menu</p>
-        <ul className="space-y-0.5">
-          {menuItems.map((item) => {
-            const isActive = location === item.url;
-            return (
-              <li key={item.title}>
-                <Link href={item.url} onClick={onNavigate}>
-                  <div
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-150 group ${
-                      isActive
-                        ? "bg-primary/15 text-primary"
-                        : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-white"
-                    }`}
-                    data-testid={`nav-${item.url.replace("/", "") || "dashboard"}`}
-                  >
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
-                      isActive
-                        ? "bg-primary/20 text-primary"
-                        : "text-sidebar-foreground/60 group-hover:text-white"
-                    }`}>
-                      <item.icon className="w-4 h-4" />
-                    </div>
-                    <span className={`text-sm font-medium ${isActive ? "text-primary" : ""}`}>{item.title}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="active-indicator"
-                        className="ml-auto w-1.5 h-1.5 rounded-full bg-primary"
-                      />
-                    )}
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <nav className="flex-1 px-2.5 py-4 overflow-y-auto space-y-4">
+        {navGroups.map((group) => (
+          <div key={group.label}>
+            <p className="text-[9.5px] font-bold tracking-[1.2px] text-sidebar-foreground/25 uppercase px-2.5 mb-1.5">
+              {group.label}
+            </p>
+            <ul className="space-y-0.5">
+              {group.items.map((item) => {
+                const isActive = location === item.url;
+                return (
+                  <li key={item.title}>
+                    <Link href={item.url} onClick={onNavigate}>
+                      <div
+                        className={`flex items-center gap-2.5 px-3 py-[9px] rounded-[10px] cursor-pointer transition-all duration-150 group ${
+                          isActive
+                            ? "bg-primary/10 border border-primary/20"
+                            : "border border-transparent hover:bg-white/[0.04]"
+                        }`}
+                        data-testid={`nav-${item.url.replace("/", "") || "dashboard"}`}
+                        style={isActive ? { boxShadow: "0 0 12px rgba(34,197,94,0.08)" } : {}}
+                      >
+                        <item.icon
+                          className={`w-4 h-4 flex-shrink-0 transition-colors ${
+                            isActive ? "text-primary" : "text-sidebar-foreground/40 group-hover:text-sidebar-foreground/70"
+                          }`}
+                        />
+                        <span className={`text-[13px] transition-colors ${
+                          isActive ? "text-primary font-semibold" : "text-sidebar-foreground/60 group-hover:text-sidebar-foreground/90 font-normal"
+                        }`}>
+                          {item.title}
+                        </span>
+                        {isActive && (
+                          <motion.div
+                            layoutId="active-dot"
+                            className="ml-auto w-[6px] h-[6px] rounded-full bg-primary flex-shrink-0"
+                            style={{ boxShadow: "0 0 8px #22C55E" }}
+                          />
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
+      {/* Plan badge */}
+      <div className="px-2.5 pb-2">
+        <div className="rounded-xl px-3.5 py-3 border border-primary/20"
+          style={{ background: "linear-gradient(135deg, rgba(34,197,94,0.1), rgba(22,163,74,0.05))" }}>
+          <div className="flex items-center gap-2 mb-1">
+            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            <span className="text-primary text-[11.5px] font-bold">Plano {planLabel}</span>
+          </div>
+          <p className="text-sidebar-foreground/40 text-[10.5px]">
+            {planLabel === "Gratuito" ? "Faça upgrade para mais recursos" : "Todos os recursos desbloqueados"}
+          </p>
+        </div>
+      </div>
+
       {/* User Footer */}
-      <div className="p-3 border-t border-sidebar-border flex-shrink-0">
-        <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-sidebar-accent transition-colors">
-          <Avatar className="w-9 h-9 flex-shrink-0">
-            <AvatarFallback className="text-xs bg-primary/20 text-primary font-semibold">{initials}</AvatarFallback>
-          </Avatar>
+      <div className="px-2.5 pb-3.5 pt-2 border-t border-white/[0.05] flex-shrink-0">
+        <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] cursor-pointer">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-green-700 flex items-center justify-center flex-shrink-0 text-[13px] font-bold text-white">
+            {initials}
+          </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white truncate">{fullName}</p>
-            <p className="text-xs text-sidebar-foreground/50 truncate">{user?.email || ""}</p>
+            <p className="text-[12.5px] font-semibold text-white truncate">{fullName}</p>
+            <p className="text-[10.5px] text-primary truncate">{planLabel} · Ativo</p>
           </div>
           <button
             onClick={() => logout()}
-            className="p-1.5 rounded-lg text-sidebar-foreground/40 hover:text-red-400 hover:bg-red-500/10 transition-colors flex-shrink-0"
+            className="w-[26px] h-[26px] rounded-lg flex items-center justify-center flex-shrink-0 transition-colors hover:bg-red-500/15"
+            style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.15)" }}
             data-testid="button-logout"
             title="Sair"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3 h-3 text-red-400" />
           </button>
         </div>
       </div>

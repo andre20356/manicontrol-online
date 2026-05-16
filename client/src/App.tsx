@@ -9,8 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bell, Menu, Scissors, X } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Bell, Menu, Scissors, Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
@@ -52,10 +51,10 @@ function AuthenticatedLayout() {
   const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const firstName = user?.firstName || "Usuário";
   const initials = user
     ? `${(user.firstName || "")[0] || ""}${(user.lastName || "")[0] || ""}`.toUpperCase() || "U"
     : "U";
-  const firstName = user?.firstName || "Usuário";
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
@@ -68,7 +67,6 @@ function AuthenticatedLayout() {
       <AnimatePresence>
         {mobileOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               key="backdrop"
               className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm md:hidden"
@@ -77,13 +75,12 @@ function AuthenticatedLayout() {
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
             />
-            {/* Drawer */}
             <motion.div
               key="drawer"
-              className="fixed inset-y-0 left-0 z-50 w-72 md:hidden"
-              initial={{ x: -288 }}
+              className="fixed inset-y-0 left-0 z-50 w-[220px] md:hidden"
+              initial={{ x: -220 }}
               animate={{ x: 0 }}
-              exit={{ x: -288 }}
+              exit={{ x: -220 }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
             >
               <AppSidebar onNavigate={() => setMobileOpen(false)} />
@@ -95,44 +92,83 @@ function AuthenticatedLayout() {
       {/* Main content */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         {/* Topbar */}
-        <header className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-border bg-background/90 backdrop-blur-xl sticky top-0 z-40 flex-shrink-0">
-          <div className="flex items-center gap-3">
-            {/* Hamburger - mobile only */}
-            <button
-              className="md:hidden w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-              onClick={() => setMobileOpen(true)}
-              data-testid="button-mobile-menu"
-              aria-label="Abrir menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            {/* Logo mark - mobile only */}
-            <div className="md:hidden flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-                <Scissors className="w-3.5 h-3.5 text-primary-foreground" />
-              </div>
-              <span className="text-sm font-bold tracking-tight">ManiControl</span>
+        <header
+          className="flex items-center gap-3 px-5 py-3 border-b border-white/[0.05] sticky top-0 z-40 flex-shrink-0"
+          style={{ background: "rgba(11,17,32,0.85)", backdropFilter: "blur(12px)" }}
+        >
+          {/* Mobile hamburger */}
+          <button
+            className="md:hidden w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.05] transition-colors"
+            onClick={() => setMobileOpen(true)}
+            data-testid="button-mobile-menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          {/* Mobile logo */}
+          <div className="md:hidden flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
+              <Scissors className="w-3.5 h-3.5 text-white" />
             </div>
-            {/* Desktop greeting */}
-            <div className="hidden md:block">
-              <p className="text-xs text-muted-foreground leading-none">{getGreeting()},</p>
-              <h2 className="text-sm font-semibold text-foreground leading-tight mt-0.5" data-testid="text-topbar-greeting">{firstName} 👋</h2>
-            </div>
+            <span className="text-sm font-bold tracking-tight text-white">ManiControl</span>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors relative"
-              data-testid="button-notifications"
-              aria-label="Notificações"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span>
-            </button>
-            <ThemeToggle />
-            <Avatar className="w-9 h-9 cursor-pointer flex-shrink-0">
-              <AvatarFallback className="bg-primary/20 text-primary text-xs font-bold">{initials}</AvatarFallback>
-            </Avatar>
+          {/* Desktop greeting */}
+          <div className="hidden md:block flex-1">
+            <p className="text-[17px] font-bold text-foreground leading-tight" data-testid="text-topbar-greeting">
+              {getGreeting()}, {firstName} 👋
+            </p>
+            <p className="text-[12px] text-muted-foreground capitalize leading-none mt-0.5">
+              {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+            </p>
+          </div>
+
+          <div className="flex-1 md:flex-none" />
+
+          {/* Search — desktop */}
+          <div
+            className="hidden md:flex items-center gap-2 px-3 py-2 rounded-[10px] w-48 cursor-text"
+            style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}
+          >
+            <Search className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
+            <span className="text-[13px] text-muted-foreground">Buscar...</span>
+          </div>
+
+          {/* Live badge */}
+          <div
+            className="hidden md:flex items-center gap-1.5 rounded-full px-3 py-1.5"
+            style={{ background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.25)" }}
+          >
+            <div
+              className="w-1.5 h-1.5 rounded-full bg-primary"
+              style={{ boxShadow: "0 0 6px #22C55E" }}
+            />
+            <span className="text-[12px] font-semibold text-primary">Ao vivo</span>
+          </div>
+
+          {/* Notifications */}
+          <button
+            className="w-9 h-9 rounded-[10px] flex items-center justify-center relative transition-colors"
+            style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}
+            data-testid="button-notifications"
+          >
+            <Bell className="w-4 h-4 text-muted-foreground" />
+            <span
+              className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-primary"
+              style={{ border: "1.5px solid hsl(var(--background))" }}
+            />
+          </button>
+
+          {/* Theme toggle */}
+          <ThemeToggle />
+
+          {/* Avatar */}
+          <div
+            className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[13px] font-bold text-white cursor-pointer"
+            style={{ background: "linear-gradient(135deg, #22C55E, #16A34A)" }}
+            data-testid="avatar-user"
+          >
+            {initials}
           </div>
         </header>
 
@@ -151,8 +187,11 @@ function AppContent() {
     return (
       <div className="h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center mx-auto">
-            <Scissors className="w-6 h-6 text-primary" />
+          <div
+            className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto"
+            style={{ background: "linear-gradient(135deg, #22C55E, #16A34A)", boxShadow: "0 0 20px rgba(34,197,94,0.3)" }}
+          >
+            <Scissors className="w-6 h-6 text-white" />
           </div>
           <Skeleton className="w-32 h-3 mx-auto rounded-full" />
         </div>
