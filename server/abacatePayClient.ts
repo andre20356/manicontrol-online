@@ -2,12 +2,12 @@ import { AbacatePay } from "@abacatepay/sdk";
 
 const PLANS = {
   pro: {
-    monthly: { id: "MANICONTROL-PRO-MONTHLY", name: "ManiControl Pro — Mensal", price: 4990 },
-    yearly:  { id: "MANICONTROL-PRO-ANUAL",   name: "ManiControl Pro — Anual",  price: 29790 },
+    monthly: { abacatePayId: "prod_murUkxENZYhehbHXs2ZJR5GU", name: "ManiControl Pro — Mensal",   price: 4990  },
+    yearly:  { abacatePayId: "prod_eRHHmJqnsNTmPwLmejdYqTGr", name: "ManiControl Pro — Anual",    price: 29790 },
   },
   premium: {
-    monthly: { id: "MANICONTROL-PREMIUM-MONTHLY", name: "ManiControl Premium — Mensal", price: 9990 },
-    yearly:  { id: "MANICONTROL-PREMIUM-ANUAL",   name: "ManiControl Premium — Anual",  price: 79090 },
+    monthly: { abacatePayId: "prod_yCsGafCeAhtdBDkDmeyy4XRJ", name: "ManiControl Premium — Mensal", price: 9990  },
+    yearly:  { abacatePayId: "prod_udBLqP3q5LkYFCRLBBme3mSK", name: "ManiControl Premium — Anual",  price: 79090 },
   },
 } as const;
 
