@@ -1,0 +1,257 @@
+Quero uma reformulação COMPLETA do design da minha SaaS de gerenciamento de salão chamada “ManiControl”, deixando ela com aparência PREMIUM, moderna e profissional no nível de sistemas como Stripe, Notion, Linear, GlossGenius e Booksy.
+
+OBJETIVO:
+Transformar totalmente a experiência visual da plataforma para transmitir:
+- sofisticação
+- confiança
+- organização
+- tecnologia premium
+- sensação de software caro
+
+A interface atual está muito simples e “genérica”. Quero um visual mais refinado, limpo, moderno e elegante.
+
+==================================================================
+IDENTIDADE VISUAL
+==================================================================
+
+Paleta principal:
+- Fundo principal: #0B1120
+- Sidebar: gradiente escuro azul/preto
+- Verde neon elegante: #22C55E
+- Branco suave: #F8FAFC
+- Cinza premium: #94A3B8
+- Cards: #111827 com bordas suaves transparentes
+- Hover: efeito glassmorphism leve
+
+Estilo:
+- Minimalista premium
+- Bordas arredondadas (16px a 24px)
+- Sombras suaves
+- Muito espaçamento entre elementos
+- Tipografia moderna (Inter)
+- Ícones minimalistas lucide-react
+- Visual tecnológico moderno
+
+==================================================================
+SIDEBAR PROFISSIONAL
+==================================================================
+
+Refazer completamente a sidebar:
+
+- Mais fina e elegante
+- Ícones modernos
+- Efeito hover suave
+- Item ativo com glow verde elegante
+- Adicionar separadores modernos
+- Mostrar:
+   Dashboard
+   Agenda
+   Clientes
+   Serviços
+   Profissionais
+   Financeiro
+   Relatórios
+   Configurações
+   Assinatura
+
+Adicionar no rodapé:
+- foto do usuário
+- plano atual
+- botão sair elegante
+
+Adicionar efeito:
+- transparência
+- blur
+- animação suave com Framer Motion
+
+==================================================================
+DASHBOARD PREMIUM
+==================================================================
+
+Refazer totalmente o dashboard.
+
+Criar um layout de software milionário.
+
+TOPO:
+- Saudação elegante:
+   “Bom dia, André 👋”
+- Data formatada bonita
+- Botão “Ao vivo”
+- Toggle dark/light moderno
+- Notificações premium
+- Campo de busca global
+
+==================================================================
+CARDS KPI
+==================================================================
+
+Transformar os cards em visual premium:
+
+Cards:
+- Agendamentos hoje
+- Faturamento do dia
+- Faturamento mensal
+- Clientes ativos
+- Taxa de retorno
+- Ticket médio
+
+Cada card deve ter:
+- ícone moderno
+- mini gráfico interno
+- animação ao carregar
+- hover elevando o card
+- brilho suave
+- indicador de crescimento %
+- layout moderno estilo fintech
+
+==================================================================
+GRÁFICOS
+==================================================================
+
+Os gráficos atuais estão simples.
+
+Criar gráficos modernos usando Recharts:
+- área gradient
+- linhas suaves
+- tooltip elegante
+- animações
+- legenda moderna
+- visual parecido com dashboard financeiro premium
+
+Adicionar:
+- gráfico semanal
+- gráfico mensal
+- crescimento de clientes
+- serviços mais vendidos
+- horários mais movimentados
+
+==================================================================
+LISTAS E TABELAS
+==================================================================
+
+Transformar tabelas em visual premium:
+- linhas minimalistas
+- muito espaçamento
+- hover elegante
+- avatar dos clientes
+- badges de status
+- botões modernos
+- paginação premium
+
+==================================================================
+PÁGINA DE AGENDAMENTOS
+==================================================================
+
+Criar visual parecido com:
+- Calendly
+- Google Calendar
+- Booksy
+
+Adicionar:
+- calendário moderno
+- drag and drop
+- cards coloridos
+- modal elegante
+- animações suaves
+- filtros premium
+
+==================================================================
+TELA DE CLIENTES
+==================================================================
+
+Criar:
+- cards de cliente
+- avatar
+- histórico financeiro
+- total gasto
+- frequência
+- observações
+- botão WhatsApp elegante
+- busca instantânea
+- filtros modernos
+
+==================================================================
+ANIMAÇÕES
+==================================================================
+
+Adicionar:
+- Framer Motion
+- Transições suaves
+- Fade
+- Scale
+- Hover animations
+- Skeleton loading
+- Microinterações
+
+==================================================================
+RESPONSIVIDADE
+==================================================================
+
+A SaaS precisa ficar perfeita:
+- Desktop
+- Tablet
+- Mobile
+
+Mobile deve parecer aplicativo premium.
+
+==================================================================
+COMPONENTES
+==================================================================
+
+Usar:
+- TailwindCSS
+- shadcn/ui
+- Framer Motion
+- Lucide React
+- Recharts
+
+==================================================================
+EXPERIÊNCIA PREMIUM
+==================================================================
+
+Quero que o sistema pareça:
+- startup de milhões
+- software moderno do Vale do Silício
+- extremamente limpo
+- elegante
+- rápido
+- tecnológico
+
+==================================================================
+EXTRAS IMPORTANTES
+==================================================================
+
+Adicionar:
+- Empty states profissionais
+- Loading states premium
+- Toasts modernos
+- Modais refinados
+- Gradientes suaves
+- Glassmorphism leve
+- Background com blur elegante
+- Dashboard com profundidade visual
+
+==================================================================
+IMPORTANTE
+==================================================================
+
+NÃO criar visual poluído.
+NÃO exagerar nas cores.
+NÃO usar aparência antiga/admin template.
+NÃO deixar aparência “Bootstrap”.
+
+O sistema deve parecer um SaaS moderno premium de 2026.
+
+Refatore:
+- layout
+- estrutura visual
+- espaçamentos
+- componentes
+- cores
+- tipografia
+- gráficos
+- sidebar
+- responsividade
+- UX/UI completa
+
+Quero resultado visual extremamente profissional.
